@@ -1,0 +1,86 @@
+[device]
+codename = "vermeer"
+brand = "Redmi"
+model = "Redmi K70"
+ab = true
+# The version this phone's build shows; the package version names the onyx
+# phone, and a K70's About page must not.
+version = "0.3.1-vermeer.1"
+soc = { hans = "第二代骁龙®8移动平台", hant = "Snapdragon® 8 Gen 2 行動平台", en = "Snapdragon® 8 Gen 2 Mobile Platform" }
+os_version_prop = "ro.mi.os.version.incremental"
+
+[display]
+# The panel's own mode: 1440 by 3200, the 6.67 inch 2K panel the K70 carries.
+# At 560 dpi the layout is 411 dp wide, the width the tested phones' pages
+# are laid out at.
+width = 1440
+height = 3200
+density = 560
+diagonal = 6.67
+corner_radius = 140
+
+[modules]
+sources = ["vendor_boot", "vendor_dlkm", "vendor"]
+# The touchscreen: Goodix, behind Xiaomi's touch layer. Both are the phone's
+# own vendor_dlkm modules. The driver reports positions on its own input
+# device (goodix_ts), so no program of the phone's is needed to turn raw
+# frames into touches.
+load = ["goodix_core", "xiaomi_touch"]
+
+# The touch driver's raw-frame switch: forces the driver to report positions
+# on the input device, as the installed system does.
+[touch]
+writes = [{ path = "/sys/class/touch/touch_dev/enable_touch_raw", value = "0" }]
+
+# WLAN: the WCN7850 on PCIe, driven by qca_cld3_kiwi_v2 over the cnss2
+# platform driver. Once fs_ready is written, cnss2 powers the chip up and
+# loads its firmware, and wlan0 appears. The driver reads its settings and
+# the MAC address through the firmware loader; the vendor partition keeps
+# both as links in its own firmware folder, which a recovery covers with
+# the modem's, so they are given to the loader again: the settings from
+# the vendor partition, the address from persist.
+[wlan]
+modules = ["qca_cld3_kiwi_v2"]
+writes = [{ path = "/sys/kernel/cnss/fs_ready", value = "1" }]
+firmware = [
+    { name = "wlan/qca_cld/kiwi_v2/WCNSS_qcom_cfg.ini", path = "/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini" },
+    { name = "wlan/qca_cld/kiwi_v2/wlan_mac.bin", partition = "persist", path = "kiwi_v2/wlan_mac.bin" },
+]
+interface = "wlan0"
+supplicant = "/vendor/bin/hw/wpa_supplicant"
+libraries = ["/vendor/lib64", "/system/lib64"]
+service = "android.hardware.wifi.supplicant.ISupplicant/default"
+probe = "http://connect.rom.miui.com/generate_204"
+
+# The update server the stock updater of the Chinese system asks.
+[update]
+server = "https://update.miui.com/updates/miotaV3.php"
+
+# qcom-hv-haptics. Waveform 0 is the click: 8 pattern samples at 6667 µs
+# each (its debugfs entry, haptics/effect0). Qualcomm's vibrator HAL plays
+# its light strength at half of a waveform's drive and its strong one at
+# the whole of it. The driver says the motor's resonant frequency, which
+# the ticks of the screen going off are made at, in lra_frequency_hz.
+[haptics]
+click = 0
+resonance = "/sys/class/qcom-haptics/lra_frequency_hz"
+strength = { lightest = 0.5, strongest = 1.0 }
+
+# The partitions a backup of the baseband and EFS takes: the baseband's
+# settings, with the IMEI, and the sensors' calibration. And what of the
+# data partition a backup leaves out because the secure world keeps it in
+# step with itself: its own storage, its apps' data and the fingerprint
+# templates. The memory extension's swap file is made afresh at every
+# start under a key only that start had, so it cannot be read again.
+[backup]
+efs = ["modemst1", "modemst2", "fsg", "fsc", "persist"]
+data_skipped = ["extm", "vendor/tzstorage", "vendor/qtee", "vendor/fingerprint", "vendor/fpc", "vendor/goodix"]
+
+# The stock build the recovery is made on: the Chinese system's
+# OS3.0.307.0, whose full update package on the phone maker's own download
+# server holds the recovery partition the recovery is built on top of. The
+# recovery partition is 104857600 bytes, as its AVB footer ends it.
+[stock]
+version = "OS3.0.307.0.WNKCNXM"
+package = "https://bkt-sgp-miui-ota-update-alisgp.oss-ap-southeast-1.aliyuncs.com/OS3.0.307.0.WNKCNXM/vermeer-ota_full-OS3.0.307.0.WNKCNXM-user-16.0-e8ac729fa5.zip"
+recovery = "58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987"

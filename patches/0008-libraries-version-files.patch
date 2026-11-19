@@ -1,0 +1,75 @@
+diff --git a/crates/skyward-config/src/lib.rs b/crates/skyward-config/src/lib.rs
+index d00a0e9..b0ead43 100644
+--- a/crates/skyward-config/src/lib.rs
++++ b/crates/skyward-config/src/lib.rs
+@@ -291,6 +291,11 @@ pub struct Device {
+     /// System property that carries the vendor OS version.
+     #[serde(default = "default_os_version_prop")]
+     pub os_version_prop: String,
++    /// The version this build shows, when the device's build names one of
++    /// its own; the package version otherwise. One portable build serves
++    /// several devices, whose owners read the device's name in it.
++    #[serde(default)]
++    pub version: Option<String>,
+ }
+ 
+ #[derive(Debug, Clone, Default, Deserialize)]
+diff --git a/crates/skyward-info/src/lib.rs b/crates/skyward-info/src/lib.rs
+index 6f5dc71..c3b88d2 100644
+--- a/crates/skyward-info/src/lib.rs
++++ b/crates/skyward-info/src/lib.rs
+@@ -11,8 +11,12 @@ use std::path::Path;
+ use std::str::FromStr;
+ use std::sync::Mutex;
+ 
+-/// Version of this build, shown on the About page.
+-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
++/// Version of this build, shown on the About page: the one the build was
++/// given for its device, and the package's own where it was given none.
++pub const VERSION: &str = match option_env!("SKYWARD_VERSION") {
++    Some(version) => version,
++    None => env!("CARGO_PKG_VERSION"),
++};
+ 
+ const CPU: &str = "/sys/devices/system/cpu";
+ const POWER_SUPPLY: &str = "/sys/class/power_supply";
+diff --git a/crates/skyward-ui/src/pages.rs b/crates/skyward-ui/src/pages.rs
+index a8ab91d..d91ae71 100644
+--- a/crates/skyward-ui/src/pages.rs
++++ b/crates/skyward-ui/src/pages.rs
+@@ -425,6 +425,10 @@ pub fn home(cx: &Ctx) -> Frame {
+     // phone can hold a second system, the two systems.
+     let mut rows = Vec::new();
+     let mut opens = Vec::new();
++    // The phone's files come right under its readings: they are what the
++    // data the strip above reports is kept in.
++    rows.push(Row::new(l.pick(FILES)).icon(BLUE, Icon::Folder));
++    opens.push(Action::Open(Screen::Files));
+     if let Some(w) = &cx.state.wlan {
+         rows.push(Row::new(l.pick(WLAN)).icon(BLUE, Icon::Wlan).trail(Trail::Value(fmt::wlan_value(l, w))));
+         opens.push(Action::Open(Screen::Wlan));
+diff --git a/crates/skyward/src/services.rs b/crates/skyward/src/services.rs
+index 27fd768..869e8dc 100644
+--- a/crates/skyward/src/services.rs
++++ b/crates/skyward/src/services.rs
+@@ -109,7 +109,19 @@ fn readied(program: &Started, libraries: Option<&Path>, known: &HashMap<String,
+         bail!("{} is missing; is its partition mounted?", s.path);
+     }
+     if let Some(dir) = libraries {
+-        s.libraries.push(dir.to_string_lossy().into_owned());
++        let dir = dir.to_string_lossy().into_owned();
++        // The bundle of the phone's own libraries is what the programs on
++        // its vendor and odm partitions were built against, and some of
++        // those programs (qseecomd, for one) need files only it carries.
++        // Its folder goes before the installed system's copies of the same
++        // files, which are built for the system's own programs and may ask
++        // for libraries a recovery has not got.
++        let at = if s.path.starts_with("/vendor/") || s.path.starts_with("/odm/") {
++            s.libraries.iter().position(|p| p.starts_with("/mnt/system/")).unwrap_or(s.libraries.len())
++        } else {
++            s.libraries.len()
++        };
++        s.libraries.insert(at, dir);
+     }
+     let who = Credentials::of(&s, known)?;
+     let given = Given::of(program, known)?;
