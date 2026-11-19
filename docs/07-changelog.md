@@ -12,9 +12,9 @@
 | 项 | 值 |
 | --- | --- |
 | 镜像 | `recovery.img` · 104,857,600 字节 |
-| SHA-256 | `e1f91dd47b5ce1caeb5d0a75b0983f65d08f022726042fed3ec11ef1087f1f08` |
-| ramdisk | 48,598,835 字节（LZ4）· 903 个 cpio 条目 |
-| 内含 skyward | 8,967,056 字节 · `39bd8b684c130ae14a7c97c8eef493e33c56cbb5e16678febefbd2b308e278e9` |
+| SHA-256 | `e661d91741689cb10ed7f57df0a2771e3b3f6ca35c1ab38dcf02ef58f31fe2fd` |
+| ramdisk | 48,632,517 字节（LZ4）· 903 个 cpio 条目 |
+| 内含 skyward | 9,018,224 字节 · `17b4ea6243cc4215d6da2c177f0180bcaa1e2aa778ab7b5e1c6b07d3bd1b276a` |
 | 底包 | OS3.0.307.0.WNKCNXM |
 | 原厂 recovery | `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 
@@ -23,6 +23,9 @@
 - `devices/vermeer.toml`：Goodix 触摸、`qca_cld3_kiwi_v2` + `cnss2`、`qcom-hv-haptics`、备份跳过 `/data/extm`；
 - 补丁 0008：库顺序（VNDK 在安装系统库之前）、`[device] version`、`SKYWARD_VERSION`、文件管理放首页设备卡片；
 - 构建脚本支持 `CONFIG` 与按设备版本号（`build-phone.sh` 读 `[device] version`）。
+- 分区工具：安装页「分区」，A/B 分区合并成一项 + 槽位页 + 提取 / 刷入 + 分区搜索；长列表按需绘制；
+- Root 模块管理：首页「安装」下面，读 `/data/adb/modules` 并开关模块；
+- 文件管理入口移到首页设备卡片内、读数条正下方。
 
 ### 修复
 

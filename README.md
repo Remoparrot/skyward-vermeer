@@ -15,9 +15,9 @@
 | --- | --- |
 | 版本 | `v0.3.1-vermeer.1`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `e1f91dd47b5ce1caeb5d0a75b0983f65d08f022726042fed3ec11ef1087f1f08` |
-| ramdisk | 48,598,835 字节（LZ4）· 903 个 cpio 条目 |
-| 内含 skyward | 8,967,056 字节 · `39bd8b684c130ae14a7c97c8eef493e33c56cbb5e16678febefbd2b308e278e9` |
+| SHA-256 | `e661d91741689cb10ed7f57df0a2771e3b3f6ca35c1ab38dcf02ef58f31fe2fd` |
+| ramdisk | 48,632,517 字节（LZ4）· 903 个 cpio 条目 |
+| 内含 skyward | 9,018,224 字节 · `17b4ea6243cc4215d6da2c177f0180bcaa1e2aa778ab7b5e1c6b07d3bd1b276a` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 上游 | `kirklin/skyward` @ `bd34c05`（v0.3.1）+ 8 个补丁 |
@@ -41,6 +41,8 @@
 | Skyward 在线更新 | ⚠️ | 页面与下载路径在，但更新仓库仍是 onyx 的；**不要在 K70 上用它更新**（会拿到 onyx 镜像） |
 | 首页机型卡片读数 | ✅ | 机型名 / 底包 / 槽位 / 数据分区 / 可用空间 / 电量 |
 | 文件管理 | ✅ | 放在首页设备卡片内、读数条正下方（与读数同一张卡片）；可浏览 `/`、`/data`、`/sdcard` 等 |
+| 分区工具 | ⚠️ | 安装页「分区」：A/B 两份合成一项，点进去选槽位；可把分区提取成 `/sdcard/Download/<name>.img`，或把 `/sdcard/Download` 里的 `.img` 刷入；带分区搜索（页面已验证，提取/刷入未跑完真机流程） |
+| Root 模块管理 | ⚠️ | 首页「安装」下面；读 `/data/adb/modules`，开关写/删模块目录下的 `disable`；未装 root 时显示空提示（未装 root，未验证） |
 | 振动 | ⚠️ | `qcom-hv-haptics`，点击波形 0；真机听感未逐项确认 |
 | recovery 锁屏 | ✅ | 每次息屏再点亮先显示滑动锁屏（日期 / 时钟 / 电量 / 模糊快照）；解密前不锁屏（按原设计） |
 | 双击亮屏 | ⚠️ | 设置页开关在；未逐项点验 |

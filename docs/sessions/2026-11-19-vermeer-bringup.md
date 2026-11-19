@@ -124,3 +124,11 @@ iw dev wlan0 link
 - **在线更新**：把仓库改成 vermeer 的，或在 UI 里按 codename 拒绝更新，避免刷入 onyx 镜像。
 - **Release**：建 `v0.3.1-vermeer.1` Release，资产 `recovery.img` + 原厂 recovery + `SHA256SUMS`。
 - **风险**：换底包后 VNDK 版本、服务路径、WLAN 固件都可能变；改 `services.rs` 后一定要真机看 qseecomd 是否常驻。
+
+## 追加 2026-11-19（同日，首版之后）
+
+- 文件管理入口改为**设备卡片内、读数条正下方**（用户两次纠正后定稿）。
+- 新增**分区工具**：安装页「分区」；A/B 合并、槽位页、提取/刷入、分区搜索；长列表用 `Rows` 按需绘制，解决 133 个分区超出 3 屏画布被截断的问题。
+- 新增 **Root 模块管理**：首页「安装」下面，读 `/data/adb/modules`，开关 `disable`。
+- 重打镜像：`e661d91741689cb10ed7f57df0a2771e3b3f6ca35c1ab38dcf02ef58f31fe2fd`（ramdisk 48,632,517，内含 skyward `17b4ea62…`）。
+- **未验证**：分区提取 / 刷入的真机完整流程（页面与代码已加）、Root 模块开关（未装 root）。

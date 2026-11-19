@@ -10,7 +10,7 @@
 `recovery.img` 是一整个 recovery 分区（104,857,600 字节），由 `skyward-pack recovery` 在原厂 recovery 镜像上重打：
 
 ```
-偏移 0         Android boot header v4（kernel 0，ramdisk 48,598,835）
+偏移 0         Android boot header v4（kernel 0，ramdisk 48,632,517）
 偏移 4096      LZ4 压缩的 ramdisk（cpio，903 条目）
 ...            未用空间填 0
 末尾 ~64+512   AVB footer（无签名 vbmeta，packer 自己生成）
@@ -117,3 +117,20 @@ system 程序：
 | WLAN shim | `build/phone/wpa-aidl-shim.so` |
 | 原厂 recovery | `stock/vermeer-OS3.0.307.0/recovery.img` |
 | 成品镜像 | `out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img` |
+
+## 9. 分区工具与 Root 模块
+
+**分区工具**（安装页 →「分区」）：
+
+- `skyward-pack` 之外的运行时能力：`/dev/block/by-name` 的每个条目读 `readlink` 与 `/sys/class/block/<node>/size` 得到设备与大小；
+- 列表把 `*_a` / `*_b` 去掉后缀合成一项（`boot`、`recovery`、`abl`……），点进去是槽位页（A/B 或唯一），再点槽位是分区页；
+- 分区页：提取（整段读到 `/sdcard/Download/<name>.img`）或刷入（把 `/sdcard/Download` 里的 `.img` 写回该分区，写入前检查文件不大于分区）；
+- 长列表用 `Rows` 按需绘制（133 个条目不会撑爆画布），分区搜索复用搜索页（`state.partition_search`）。
+
+**Root 模块管理**（首页「安装」下面）：
+
+- 读 `/data/adb/modules` 下每个目录的 `module.prop`（`name=` / `version=`），`disable` 文件存在即关闭；
+- 开关写/删 `disable`，重启后由 root 方案读取；
+- `/data` 未解密时页面只显示提示。
+
+两者都不写分区表、不改 `super` 元数据；刷入是直接写块设备，页面有红色警示，误操作不可撤销。

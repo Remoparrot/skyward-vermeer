@@ -12,9 +12,9 @@
 | 版本（显示） | `v0.3.1-vermeer.1`（`dmesg` / 关于本机） |
 | 镜像 | `out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img` |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `e1f91dd47b5ce1caeb5d0a75b0983f65d08f022726042fed3ec11ef1087f1f08` |
-| ramdisk | 48,598,835 字节（LZ4）· 903 个 cpio 条目 |
-| 内含 skyward | 8,967,056 字节 · `39bd8b684c130ae14a7c97c8eef493e33c56cbb5e16678febefbd2b308e278e9` |
+| SHA-256 | `e661d91741689cb10ed7f57df0a2771e3b3f6ca35c1ab38dcf02ef58f31fe2fd` |
+| ramdisk | 48,632,517 字节（LZ4）· 903 个 cpio 条目 |
+| 内含 skyward | 9,018,224 字节 · `17b4ea6243cc4215d6da2c177f0180bcaa1e2aa778ab7b5e1c6b07d3bd1b276a` |
 | 内含配置 | `devices/vermeer.toml`（`version = "0.3.1-vermeer.1"`） |
 | 底包 | HyperOS OS3.0.307.0.WNKCNXM（Android 16） |
 | 原厂 recovery | 104,857,600 字节 · `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
@@ -27,6 +27,8 @@
 3. **显示版本跟设备走**：构建时读 `devices/<codename>.toml` 的 `[device] version`，经 `SKYWARD_VERSION` 编进二进制；K70 显示 `0.3.1-vermeer.1`；
 4. **文件管理放首页**：设备卡片内、读数条正下方（补丁 0008），点开是完整文件管理器；
 5. **5 GHz WLAN**：国家码 `CN`、关闭扫描卸载、SAE 两种 PWE；真机连上 `CMCC-A9s7-5G`（5260 MHz / 160 MHz）。
+6. **分区工具**：安装页 →「分区」，A/B 分区合并成一项，点进去选槽位，可提取成分区镜像或从 `/sdcard/Download` 刷入；支持按名称搜索分区（长列表按需绘制，能滚到最后一个）。
+7. **Root 模块管理**：首页「安装」下面，读 `/data/adb/modules`，开关会写/删模块目录下的 `disable`。
 
 ---
 
@@ -99,7 +101,7 @@
 ## 6. 发布检查单
 
 - [x] 镜像大小 104,857,600
-- [x] 头部 v4 / kernel 0 / ramdisk 48,598,835
+- [x] 头部 v4 / kernel 0 / ramdisk 48,632,517
 - [x] `system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、`skyward/MiSansVF.ttf` 存在
 - [x] 镜像内二进制与编译产物 sha256 一致
 - [x] 原厂 recovery 的 sha256 与配置 `[stock] recovery` 一致（`58e508fe…`）
