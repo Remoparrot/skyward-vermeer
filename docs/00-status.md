@@ -81,7 +81,7 @@
 0. **KernelSU root**（用户 2026-11-19 提过，recovery 修好后可做）：用 KernelSU 管理器生成/修补 `init_boot.img`，`fastboot flash init_boot_b`；刷前先备份原厂 `init_boot_b`。
 1. **逐项复测**：触摸（实手指）、振动、安装整包、data 备份 / 恢复、MTP、双击亮屏、数字键盘锁屏。
 2. **在线更新**：仓库已改为 `Remoparrot/skyward-vermeer`（`v0.3.1-vermeer.2`）；剩下真机点按更新页、下载与回刷的实测。
-3. **Release**：打 `v0.3.1-vermeer.2` 的 GitHub Release，资产 `recovery.img` + `recovery-stock-OS3.0.307.0.WNKCNXM.img` + `SHA256SUMS`。
+3. **Release**：`v0.3.1-vermeer.2` 已发布（2026-11-20），资产 `recovery.img` + `recovery-stock-OS3.0.307.0.WNKCNXM.img` + `SHA256SUMS`：https://github.com/Remoparrot/skyward-vermeer/releases/tag/v0.3.1-vermeer.2
 4. **上游继续演进**：0.3.1 之后 main 上的 #52（库查找重写）可能取代补丁 0008 的库顺序；下次同步时先读 upstream 再决定是否保留。
 5. **zip 资产**：按官方 OTA 结构重打（未做）。
 
@@ -115,4 +115,4 @@
 - [x] README 版本 / 哈希表已更新
 - [ ] 安装整包 / 备份 / 恢复 / MTP / 振动 / 双击（未验证）
 - [x] Release v0.3.1-vermeer.1 已创建（2026-11-20）
-- [ ] Release v0.3.1-vermeer.2（本次提交后创建）
+- [x] Release v0.3.1-vermeer.2 已创建（2026-11-20）：https://github.com/Remoparrot/skyward-vermeer/releases/tag/v0.3.1-vermeer.2

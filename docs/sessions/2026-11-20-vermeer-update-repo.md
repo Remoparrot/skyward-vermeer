@@ -2,7 +2,8 @@
 
 状态：已完成
 关联版本：v0.3.1-vermeer.1 → v0.3.1-vermeer.2
-关联提交：待补（本次提交）
+关联提交：b487f33（`feat(update): 在线更新仓库改到 Remoparrot/skyward-vermeer`）
+Release：https://github.com/Remoparrot/skyward-vermeer/releases/tag/v0.3.1-vermeer.2
 
 ## 1. TL;DR
 
@@ -101,6 +102,8 @@ skyward = "Remoparrot/skyward-vermeer"
 ```
 
 **未验证**：在线更新页面的实际点按、下载 `recovery.img` 与回刷 recovery 分区；界面实测留到下一次发版（`.3`）时做。
+
+Release `v0.3.1-vermeer.2` 已创建，资产 `recovery.img`（`939ac159…`）、`recovery-stock-OS3.0.307.0.WNKCNXM.img`、`SHA256SUMS`；GitHub 资产 `digest` 与本地 SHA-256 一致。
 
 ## 7. 未完成 / 下一步 / 风险
 
