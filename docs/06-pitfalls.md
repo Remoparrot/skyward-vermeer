@@ -139,7 +139,7 @@ skyward: backup failed: back up the data partition's files:
 
 **根因**：显示版本来自 `skyward_info::VERSION`，之前是编译期包版本（补丁 0006 写死 onyx）。镜像里二进制是同一份，和设备配置无关。
 
-**解法**：`[device] version = "0.3.1-vermeer.1"` + `build-phone.sh` 导出 `SKYWARD_VERSION` + `skyward-info` 用 `option_env!`。改完必须**重编 skyward 再重打镜像**。
+**解法**：`[device] version = "0.3.1-vermeer.2"` + `build-phone.sh` 导出 `SKYWARD_VERSION` + `skyward-info` 用 `option_env!`。改完必须**重编 skyward 再重打镜像**。
 
 **如何避免**：不要用改 `Cargo.toml` 的方式改显示版本；改完用 `dmesg | grep 'recovery up'` 核对。
 

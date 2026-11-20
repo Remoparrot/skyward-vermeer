@@ -1,7 +1,7 @@
 # 构建
 
 > 状态：**现行**
-> 目标：从零在 Windows（MSYS2 bash）上构建出 `out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img`。
+> 目标：从零在 Windows（MSYS2 bash）上构建出 `out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img`。
 
 ---
 
@@ -28,7 +28,7 @@ scripts/fetch-stock.sh        # 按 Range 从官方全量包取原厂 recovery�
 scripts/build-phone.sh        # 手机侧 skyward；读 [device] version → SKYWARD_VERSION
 scripts/build-system-init.sh  # 手机侧 system-init（静态）
 scripts/build-image.sh        # 打整分区镜像
-scripts/verify-image.sh out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 ```
 
 `fetch-stock.sh` 默认写到 `stock/vermeer-OS3.0.307.0/recovery.img`，并核对 `devices/vermeer.toml` 里 `[stock] recovery` 的 sha256。
@@ -36,7 +36,7 @@ scripts/verify-image.sh out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
 ## 3. 构建判定（缺一不可）
 
 - 镜像 **正好 104,857,600 字节**；
-- 头部 `header v4  kernel 0 bytes  ramdisk 48,632,517`（ramdisk 数字随代码变化，以实际为准）；
+- 头部 `header v4  kernel 0 bytes  ramdisk 48,634,892`（ramdisk 数字随代码变化，以实际为准）；
 - ramdisk 里有 `system/bin/recovery`（8 MB 级 aarch64 PIE）、`skyward/system-init`、`skyward/device.toml`、`skyward/MiSansVF.ttf`；
 - 镜像内 `system/bin/recovery` 的 sha256 与 `build/phone/aarch64-linux-android/release/skyward` 一致；
 - `skyward/device.toml` 与 `devices/vermeer.toml` 一致；

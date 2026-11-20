@@ -89,7 +89,7 @@ Required key not available (os error 126)
 adb shell dmesg | grep 'recovery up'
 ```
 
-应为 `vermeer 0.3.1-vermeer.1 recovery up`。若还是 `onyx`，说明镜像里的 skyward 是旧二进制：重跑 `scripts/build-phone.sh`（带 `CONFIG=devices/vermeer.toml`）再 `scripts/build-image.sh`。
+应为 `vermeer 0.3.1-vermeer.2 recovery up`。若还是 `onyx`，说明镜像里的 skyward 是旧二进制：重跑 `scripts/build-phone.sh`（带 `CONFIG=devices/vermeer.toml`）再 `scripts/build-image.sh`。
 
 ---
 

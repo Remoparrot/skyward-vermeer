@@ -43,7 +43,7 @@ qseecomd 是 vendor 程序，依赖 `/vendor/lib64/libQSEEComAPI.so`，后者又
 
 一台机器的构建产物可以服务多个设备，二进制是同一份；「关于本机」显示的名字应该跟设备走，而不是跟 Cargo 包版本走。
 
-- `[device] version = "0.3.1-vermeer.1"` 写在 `devices/vermeer.toml`；
+- `[device] version = "0.3.1-vermeer.2"` 写在 `devices/vermeer.toml`；
 - `build-phone.sh` 读出来 `export SKYWARD_VERSION`；
 - `skyward_info::VERSION` 用 `option_env!` 取值，没有就用包版本；
 - 构建时改版本只需改配置 + 重编，不碰 vendor 代码。

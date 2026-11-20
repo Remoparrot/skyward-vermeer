@@ -41,7 +41,7 @@ fastboot flash recovery_b recovery.img
 fastboot reboot recovery
 ```
 
-- 把 `recovery.img` 换成你的镜像路径（Release 资产或 `out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img`）；
+- 把 `recovery.img` 换成你的镜像路径（Release 资产或 `out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img`）；
 - 如果是 a 槽，把 `recovery_b` 换成 `recovery_a`；刷错槽不会影响当前系统，但 recovery 不会变；
 - **不要**加 `--disable-verification`，**不要**刷 `vbmeta`：本镜像带自己的无签名 AVB footer，原厂 vbmeta + 解锁 bootloader 就能启动（真机实测）；
 - **不要** `fastboot boot recovery.img`：整分区 100 MB，bootloader 的 boot 缓冲区装不下，会报 `Failed to load/authenticate boot image: Bad Buffer Size`。
@@ -58,7 +58,7 @@ fastboot reboot recovery
 ```sh
 adb devices          # 应显示 vermeer recovery
 adb shell id         # uid=0(root)
-adb shell head -3 /skyward/run/recovery.log   # vermeer 0.3.1-vermeer.1 recovery up
+adb shell head -3 /skyward/run/recovery.log   # vermeer 0.3.1-vermeer.2 recovery up
 ```
 
 ## 5. 回滚

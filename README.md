@@ -13,15 +13,16 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | `v0.3.1-vermeer.1`（显示在「关于本机」与 `dmesg`） |
+| 版本 | `v0.3.1-vermeer.2`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `e661d91741689cb10ed7f57df0a2771e3b3f6ca35c1ab38dcf02ef58f31fe2fd` |
-| ramdisk | 48,632,517 字节（LZ4）· 903 个 cpio 条目 |
-| 内含 skyward | 9,018,224 字节 · `17b4ea6243cc4215d6da2c177f0180bcaa1e2aa778ab7b5e1c6b07d3bd1b276a` |
+| SHA-256 | `939ac15919c39dc702f0c4a1ba9067375654adbd6f6280b77c4318ca499194c3` |
+| ramdisk | 48,634,892 字节（LZ4）· 903 个 cpio 条目 |
+| 内含 skyward | 9,021,808 字节 · `cb70f427b250a97fa4dca3519eebf34ccd083824a4c14b396d834b00b1268034` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
+| 在线更新仓库 | `Remoparrot/skyward-vermeer`（只取本仓库 Release 的 `recovery.img`） |
 | 上游 | `kirklin/skyward` @ `bd34c05`（v0.3.1）+ 8 个补丁 |
-| 真机 | ✅ 已刷入 K70 并验证：`/data` 自动解密、user 0 CE（`/sdcard` 与 `/data/media/0` 可读）、5 GHz WLAN（`CMCC-A9s7-5G`，5260 MHz / 160 MHz）、锁屏、文件管理、WLAN/双系统入口、首页读数、关于页版本 |
+| 真机 | ✅ 已刷入 K70 并验证：`/data` 自动解密、user 0 CE（`/sdcard` 与 `/data/media/0` 可读）、5 GHz WLAN（`CMCC-A9s7-5G`，5260 MHz / 160 MHz）、锁屏、文件管理、分区工具入口、首页读数、关于页版本 |
 | 风险 | ⚠️ 需要解锁 bootloader；只刷 recovery 分区，详见[安装](docs/04-install.md) |
 
 > **一句话结论**：vermeer 的 user 0 同样有两份 protector，其中一份绑在 gatekeeper 上；weaver 不可用时回退到它。恢复模式里先让**密钥服务链**起来：`qseecomd` 需要的 `libdmabufheap.so` 只在 VNDK 里，把 VNDK 排到安装系统的库前面，qseecomd / keymint / gatekeeper 才能注册，`/data` 才解得开。详细原理见[设计思路](docs/05-design-notes.md)。
@@ -35,10 +36,10 @@
 | user 0 CE（相册 / 微信） | ✅ | 锁屏密码 → gatekeeper 绑定的第二份 protector → SP → CE key；`/data/media/0` 真实文件可读 |
 | user 999（第二空间 / 应用分身） | ❌ | 只有 weaver 绑定的 protector；recovery 里没有 eSE 通道；解密页只等 user 0 |
 | 密钥服务自动发现 | ✅ | 读安装系统分区的 init 脚本与 VINTF 描述，按手机自己的启动顺序拉起；vermeer 上拉起 6 个程序（qseecomd / ssgtzd / keymint / hwservicemanager / gatekeeper / boot） |
-| 备份 / 安装 / 文件管理 / 终端 | ⚠️ | 上游能力，随镜像提供；文件管理已从首页打开验证，安装 / 备份 / 恢复未逐项真机验证 |
+| 备份 / 安装 / 文件管理 / 终端 | ⚠️ | 上游能力，随镜像提供；文件管理已从首页打开验证；安装 / 备份 / 恢复未逐项真机验证（A/B 整包装到另一槽会报错误 7） |
 | MTP | ⚠️ | 已带 `skyward-mtp.rc`，未逐项验证 |
 | WLAN | ✅ | `qca_cld3_kiwi_v2` + `cnss2`（`fs_ready`）；2.4 GHz / 5 GHz 都能连，5 GHz DFS 信道 52 实测连上（5260 MHz / 160 MHz） |
-| Skyward 在线更新 | ⚠️ | 页面与下载路径在，但更新仓库仍是 onyx 的；**不要在 K70 上用它更新**（会拿到 onyx 镜像） |
+| Skyward 在线更新 | ✅ | 更新仓库已指向 `Remoparrot/skyward-vermeer`；只取该仓库 Release 的 `recovery.img`，K70 不会再拿 onyx / 上游设备包（页面点按与下载回刷未逐项实测） |
 | 首页机型卡片读数 | ✅ | 机型名 / 底包 / 槽位 / 数据分区 / 可用空间 / 电量 |
 | 文件管理 | ✅ | 放在首页设备卡片内、读数条正下方（与读数同一张卡片）；可浏览 `/`、`/data`、`/sdcard` 等 |
 | 分区工具 | ⚠️ | 安装页「分区」：A/B 两份合成一项，点进去选槽位；可把分区提取成 `/sdcard/Download/<name>.img`，或把 `/sdcard/Download` 里的 `.img` 刷入；带分区搜索（页面已验证，提取/刷入未跑完真机流程） |
@@ -120,7 +121,7 @@ scripts/fetch-stock.sh        # 从官方全量包按 Range 取原厂 recovery
 scripts/build-phone.sh        # 会读 devices/vermeer.toml 的 [device] version
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 ```
 
 工具链与 Windows 细节见 [`docs/03-build.md`](docs/03-build.md)。
@@ -131,8 +132,8 @@ scripts/verify-image.sh out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
 
 - 只对 **OS3.0.307.0.WNKCNXM** 验证；换底包后服务路径、VINTF、WLAN 固件路径都可能变；
 - user 999（第二空间 / 应用分身）解不开；
-- 安装 / 备份 / 恢复 / MTP / 双系统未逐项验证；
-- Skyward 在线更新还指向 onyx 仓库，K70 上不要用；
+- 安装 / 备份 / 恢复 / MTP / 双系统未逐项验证；K70 上把 A/B 整包装到另一槽会报错误 7（recovery 的 `update_engine` 快照路径失败 + `/data` 残留 COW 删不掉），本版未修；
+- Skyward 在线更新已指向 `Remoparrot/skyward-vermeer`（`v0.3.1-vermeer.2` 起）；真机点按更新页与下载回刷尚未实测；
 - 恢复模式里 adb 是 root、`ro.adb.secure=0`（与 onyx 相同，供维护用），共享镜像前留意；
 - 解锁 bootloader 会让设备处于 orange state，这是前提，不是本项目造成的。
 

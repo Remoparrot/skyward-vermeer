@@ -5,6 +5,42 @@
 
 ---
 
+## v0.3.1-vermeer.2（2026-11-20）
+
+在线更新仓库改到本仓库：K70 只从 `Remoparrot/skyward-vermeer` 的 Release 取 `recovery.img`，不会再去上游或 onyx 的仓库拿别的设备镜像。
+
+`v0.3.1-vermeer.1` 的 `devices/vermeer.toml` 没有 `[update] skyward`，按上游代码默认查询 `kirklin/skyward`（旧文档曾写作 onyx，实际不是）；本版显式写死本仓库。
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | `recovery.img` · 104,857,600 字节 |
+| SHA-256 | `939ac15919c39dc702f0c4a1ba9067375654adbd6f6280b77c4318ca499194c3` |
+| ramdisk | 48,634,892 字节（LZ4）· 903 个 cpio 条目 |
+| 内含 skyward | 9,021,808 字节 · `cb70f427b250a97fa4dca3519eebf34ccd083824a4c14b396d834b00b1268034` |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.3.1-vermeer.2"`；`[update] skyward = "Remoparrot/skyward-vermeer"`） |
+| 底包 | OS3.0.307.0.WNKCNXM |
+| 原厂 recovery | `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
+
+### 变更
+
+- `devices/vermeer.toml`：新增 `[update] skyward = "Remoparrot/skyward-vermeer"`；`[device] version` 升到 `0.3.1-vermeer.2`；
+- 其余代码与 v0.3.1-vermeer.1 相同，只重编 skyward 让版本号和新配置进镜像；
+- `SHA256SUMS` / README / 状态文档同步到 .2。
+
+### 真机验证（K70，2026-11-20）
+
+- `fastboot flash recovery_a`、`fastboot flash recovery_b` + `fastboot reboot recovery`；
+- `dmesg`：`vermeer 0.3.1-vermeer.2 recovery up`；
+- 镜像内 `/skyward/device.toml`：`[update] skyward = "Remoparrot/skyward-vermeer"`；
+- 镜像 104,857,600 字节，`skyward-pack list` 903 条；镜像内 `system/bin/recovery` 的 sha256 与构建产物一致。
+
+### 未验证
+
+- 在线更新页面的实际点按、下载与回刷；
+- 安装整包 / 双系统 / 备份恢复 / MTP 与 .1 相同，未修（A/B 整包装到另一槽仍会报错误 7）。
+
+---
+
 ## v0.3.1-vermeer.1（2026-11-19）
 
 首个可刷的 Redmi K70（vermeer）版本，基于上游 Skyward v0.3.1（`bd34c05`）。

@@ -10,7 +10,7 @@
 `recovery.img` 是一整个 recovery 分区（104,857,600 字节），由 `skyward-pack recovery` 在原厂 recovery 镜像上重打：
 
 ```
-偏移 0         Android boot header v4（kernel 0，ramdisk 48,632,517）
+偏移 0         Android boot header v4（kernel 0，ramdisk 48,634,892）
 偏移 4096      LZ4 压缩的 ramdisk（cpio，903 条目）
 ...            未用空间填 0
 末尾 ~64+512   AVB footer（无签名 vbmeta，packer 自己生成）
@@ -116,7 +116,7 @@ system 程序：
 | 手机侧 system-init | `build/system-init/aarch64-linux-android/release/system-init` |
 | WLAN shim | `build/phone/wpa-aidl-shim.so` |
 | 原厂 recovery | `stock/vermeer-OS3.0.307.0/recovery.img` |
-| 成品镜像 | `out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img` |
+| 成品镜像 | `out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img` |
 
 ## 9. 分区工具与 Root 模块
 
