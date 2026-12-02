@@ -70,12 +70,12 @@ fastboot reboot
 
 如果刷完 recovery 后系统也起不来（极少见），先确认 `init_boot_b` / `boot_b` 没被动过；本项目的操作只写 recovery 分区。
 
-## 6. 关于 init_boot / KernelSU
+## 6. 关于 init_boot / 内核与 Root
 
-- vermeer 是 A/B + **独立 init_boot** 机型；KernelSU 的 LKM 模式要 patch `init_boot_b`，不是 boot；
-- 本项目的镜像**不碰** init_boot；
-- 要做 KernelSU：先用 KernelSU 管理器（或 `ksud`）生成修补后的 `init_boot.img`，`fastboot flash init_boot_b init_boot-patched.img`，并保留原厂 `init_boot_b` 备份；
-- 根与 recovery 互不影响，但 patch 过的 init_boot 会让系统侧校验状态变化，出问题先刷回原厂 init_boot。
+- vermeer 是 A/B + **独立 init_boot** 机型，但**内核在 `boot`，不在 `init_boot`**：本机原厂 `init_boot` 的 boot header 里 `kernel_size=0`，ramdisk 只有 1.7–2.7 MB；
+- 本项目的镜像**不碰** `boot` / `init_boot`；
+- 0.5.1 起镜像内置「一键 Root」（SukiSU Nova + KernelPatch），在 recovery 里给当前槽的 `boot` 打补丁并写回，流程、备份与回滚见 [`08-root.md`](08-root.md)；
+- 手动路线：任何要替换内核的方案（KernelSU LKM、KernelPatch）都 patch `boot`（`fastboot flash boot_b boot-patched.img`），**不是 `init_boot`**；动手前备份原厂 `boot`，出问题先刷回原厂 boot。
 
 ## 7. 风险与注意
 
