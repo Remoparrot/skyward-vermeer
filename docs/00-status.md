@@ -13,9 +13,9 @@
 | 版本（显示） | `0.5.1-vermeer.1`（`dmesg` / 关于本机，来自 `devices/vermeer.toml` 的 `[device] version`） |
 | 镜像 | `out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `2abc8a8d0347f035a6ebbadf568c4f7c7596bf79d8bad595cf78f041fb50fb0d` |
-| ramdisk | 60,739,920 字节（LZ4） |
-| 内含 skyward | 11,765,536 字节 · `403488bbcd0d1f5770fe8d2483033a6af80f508c344fe7e738db7dcfcd9f2c17` |
+| SHA-256 | `6665f1a6c20aba3f16b3f3ddba46e3f3e33862bef2acf86256b3ec4a60f213ff` |
+| ramdisk | 60,740,278 字节（LZ4） |
+| 内含 skyward | 11,766,176 字节 · `033e472519add337d2a020d2a5bc377cc6871db7205d78eca465b77f9fd6a9ef` |
 | 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
 | 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.1"`） |
 | 底包 | HyperOS OS3.0.307.0.WNKCNXM（Android 16） |
@@ -47,7 +47,7 @@
 | 编译 | ✅ 已校验 | 按 `aarch64-linux-android` 编出 `recovery`，`skyward-system-init` 用 `+crt-static` 静态链接编出 |
 | 镜像结构 | ✅ 已校验 | newc 条目可解析；`system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、字体、`skyward/kptools` / `kpimg` / `sukisu-nova.apk` 都在；大小 104,857,600 字节 |
 | 镜像哈希 | ✅ 已校验 | 见上表；本机 `sha256sum` 与构建记录一致 |
-| 压缩包 / 解包一致性 | ✅ 已校验 | 重新解包 ramdisk 后条目与源目录一致（60,739,920 字节） |
+| 压缩包 / 解包一致性 | ✅ 已校验 | 重新解包 ramdisk 后条目与源目录一致（60,740,278 字节） |
 | 补丁与锁 | ✅ 已校验 | `upstream.lock` = `43ec6da` / `v0.5.1`，`patches/` 9 个文件与 `patches/README.md` 一一对应（**未在干净 clone 上重跑 `bootstrap.sh`**） |
 | 版本号 | ✅ 已校验 | `devices/vermeer.toml` 的 `[device] version = "0.5.1-vermeer.1"`，构建时经 `SKYWARD_VERSION` 编入 |
 
@@ -113,10 +113,10 @@
 ## 6. 发布检查单
 
 - [x] 镜像大小 104,857,600
-- [x] 头部 v4 / kernel 0 / ramdisk 60,739,920
+- [x] 头部 v4 / kernel 0 / ramdisk 60,740,278
 - [x] `system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、`skyward/MiSansVF.ttf` 存在
 - [x] `skyward/kptools`、`skyward/kpimg`、`skyward/sukisu-nova.apk` 在 ramdisk 里（`assets/root/` 的三个资产）
-- [x] 镜像 SHA-256 与构建记录一致（`2abc8a8d…fb0d`）
+- [x] 镜像 SHA-256 与构建记录一致（`6665f1a6…fb0d`）
 - [x] 原厂 recovery 的 sha256 与配置 `[stock] recovery` 一致（`58e508fe…c987`）
 - [x] `upstream.lock` = `43ec6da` / `v0.5.1`，`patches/` 9 个补丁与说明一致
 - [x] `devices/vermeer.toml` 的 `[device] version = "0.5.1-vermeer.1"`

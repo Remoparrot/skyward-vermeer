@@ -15,9 +15,9 @@
 | --- | --- |
 | 版本 | `v0.5.1-vermeer.1`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `2abc8a8d0347f035a6ebbadf568c4f7c7596bf79d8bad595cf78f041fb50fb0d` |
-| ramdisk | 60,739,920 字节（LZ4） |
-| 内含 skyward | 11,765,536 字节 · `403488bbcd0d1f5770fe8d2483033a6af80f508c344fe7e738db7dcfcd9f2c17` |
+| SHA-256 | `6665f1a6c20aba3f16b3f3ddba46e3f3e33862bef2acf86256b3ec4a60f213ff` |
+| ramdisk | 60,740,278 字节（LZ4） |
+| 内含 skyward | 11,766,176 字节 · `033e472519add337d2a020d2a5bc377cc6871db7205d78eca465b77f9fd6a9ef` |
 | 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |

@@ -12,9 +12,9 @@
 | 项 | 值 |
 | --- | --- |
 | 镜像 | `out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img` · 104,857,600 字节 |
-| SHA-256 | `2abc8a8d0347f035a6ebbadf568c4f7c7596bf79d8bad595cf78f041fb50fb0d` |
-| ramdisk | 60,739,920 字节（LZ4） |
-| 内含 skyward | 11,765,536 字节 · `403488bbcd0d1f5770fe8d2483033a6af80f508c344fe7e738db7dcfcd9f2c17` |
+| SHA-256 | `6665f1a6c20aba3f16b3f3ddba46e3f3e33862bef2acf86256b3ec4a60f213ff` |
+| ramdisk | 60,740,278 字节（LZ4） |
+| 内含 skyward | 11,766,176 字节 · `033e472519add337d2a020d2a5bc377cc6871db7205d78eca465b77f9fd6a9ef` |
 | 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
 | 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.1"`） |
 | 底包 | OS3.0.307.0.WNKCNXM（Android 16） |
@@ -34,7 +34,7 @@
 
 - **补丁系列换代**：旧的 8 个 0.3.1 补丁（0001–0008，WLAN / haptics / UI / 库顺序那套）全部作废，换成 9 个（编号 `0001`–`0010`，**跳过 0005**），说明见 [`patches/README.md`](../patches/README.md)；
 - **`upstream.lock` 改为 `commit=43ec6da` / `version=v0.5.1`**：`vendor/skyward` 里的旧标记会对不上，升级时要 `rm -rf vendor/skyward` 重新 `bootstrap.sh`；
-- **镜像变大**：ramdisk 48,634,892 → 60,739,920 字节（`assets/root/` 三个 root 资产、浏览器宿主与新的 UI 代码）；`scripts/build-image.sh` 增加了三个 root 资产的 extra 项；
+- **镜像变大**：ramdisk 48,634,892 → 60,740,278 字节（`assets/root/` 三个 root 资产、浏览器宿主与新的 UI 代码）；`scripts/build-image.sh` 增加了三个 root 资产的 extra 项；
 - **旧镜像仍是唯一真机验证过的版本**：`v0.3.1-vermeer.2`（镜像 `939ac159…`）保留在 Releases，本版未刷机。
 
 ### 未验证
