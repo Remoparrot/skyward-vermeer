@@ -40,7 +40,7 @@
 ### 未验证
 
 - 真机刷入；触摸 / `/data` 自动解密 / user 0 CE / WLAN / 首页读数在 0.5.1 UI 重构后的表现；
-- 一键 Root 的 boot 路径（K70 `boot.img` 样本缺失，`init_boot.img` 只到 `State::Unsupported`，`kernel_size=0`）；
+- 一键 Root 的真机 boot 写入与重启（离线 `kptools -d/-p/-u` 已通过，见 [session](sessions/2026-12-02-upstream-0.5.1.md) §6；`init_boot.img` 只到 `State::Unsupported`，`kernel_size=0`）；
 - 浏览器运行时首次下载、沙箱启动、`blit_argb` 上屏与触摸映射；
 - 系统更新官方接口（含 mirom 回退索引）与自定义源的两种路径；
 - 安装页后台刷入、顶部进度条、滚动日志、刷入期间按钮禁用；
@@ -48,9 +48,9 @@
 
 ### 已知问题
 
-- 本版 `SHA256SUMS` 仍是 0.3.1 的条目，Release 也未创建；
+- 本版 `SHA256SUMS` 已是 0.5.1 条目，镜像已随 `v0.5.1-vermeer.1` 发布；
 - ramdisk 的 cpio 条目数未重新统计（大小、内含 skyward / system-init 的大小与哈希已记录）；
-- K70 的 `boot.img` 样本本机仍缺（stock 里已有 `boot.img` / `init_boot.img` / `vbmeta.img`），Root 的「真正打补丁」没有在本机跑过；
+- K70 的 `boot.img` 样本已在本机（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\`），离线打过补丁并还原；差真机写入与重启；
 - 宿主机无 GitHub 直连（源码走 gh-proxy），本机无 `npx`。
 
 ---
