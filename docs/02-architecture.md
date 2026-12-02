@@ -11,7 +11,7 @@
 
 ```
 偏移 0         Android boot header v4（kernel 0，ramdisk 48,634,892）
-偏移 4096      LZ4 压缩的 ramdisk（cpio，903 条目）
+偏移 4096      LZ4 压缩的 ramdisk（cpio，905 条目，0.5.1）
 ...            未用空间填 0
 末尾 ~64+512   AVB footer（无签名 vbmeta，packer 自己生成）
 ```

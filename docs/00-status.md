@@ -45,7 +45,7 @@
 | 项 | 结果 | 证据 |
 | --- | --- | --- |
 | 编译 | ✅ 已校验 | 按 `aarch64-linux-android` 编出 `recovery`，`skyward-system-init` 用 `+crt-static` 静态链接编出 |
-| 镜像结构 | ✅ 已校验 | newc 条目可解析；`system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、字体、`skyward/kptools` / `kpimg` / `sukisu-nova.apk` 都在；大小 104,857,600 字节 |
+| 镜像结构 | ✅ 已校验 | 905 个 newc 条目可解析；`system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、字体、`skyward/kptools` / `kpimg` / `sukisu-nova.apk` 都在；大小 104,857,600 字节 |
 | 镜像哈希 | ✅ 已校验 | 见上表；本机 `sha256sum` 与构建记录一致 |
 | 压缩包 / 解包一致性 | ✅ 已校验 | 重新解包 ramdisk 后条目与源目录一致（60,740,278 字节） |
 | 补丁与锁 | ✅ 已校验 | `upstream.lock` = `43ec6da` / `v0.5.1`，`patches/` 9 个文件与 `patches/README.md` 一一对应（**未在干净 clone 上重跑 `bootstrap.sh`**） |
@@ -78,7 +78,7 @@
 | `setprop ctl.stop recovery` | ❌ | 实测会重启整机，禁止使用 |
 | 恢复模式 adb | ⚠️ | root + `ro.adb.secure=0`（打包器按上游设计写入），共享镜像前留意 |
 | 发布资产 | ✅ | `v0.5.1-vermeer.1` 已发布；`SHA256SUMS` 已是 0.5.1 条目（`6665f1a6…213ff` / `58e508fe…c987`），资产名 `recovery.img` / `recovery-stock-OS3.0.307.0.WNKCNXM.img` |
-| 文档数字 | ⚠️ | 本版 ramdisk 的 cpio 条目数没有重新统计；镜像、ramdisk、内含 skyward / system-init 的大小与哈希已记录 |
+| 文档数字 | ✅ | 本版 ramdisk 905 个 cpio 条目（`skyward-pack list`）；内含 `system/bin/recovery` 11,766,176 字节（`033e4725…a9ef`）、`skyward/system-init` 1,037,928 字节（`23c85777…e73`） |
 
 ---
 

@@ -49,7 +49,7 @@
 ### 已知问题
 
 - 本版 `SHA256SUMS` 已是 0.5.1 条目，镜像已随 `v0.5.1-vermeer.1` 发布；
-- ramdisk 的 cpio 条目数未重新统计（大小、内含 skyward / system-init 的大小与哈希已记录）；
+- ramdisk 905 个 cpio 条目；内含 `system/bin/recovery` 11,766,176 字节（`033e4725…a9ef`）与 `skyward/system-init` 1,037,928 字节（`23c85777…e73`）；
 - K70 的 `boot.img` 样本已在本机（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\`），离线打过补丁并还原；差真机写入与重启；
 - 宿主机无 GitHub 直连（源码走 gh-proxy），本机无 `npx`。
 
