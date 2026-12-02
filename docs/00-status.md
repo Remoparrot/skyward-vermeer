@@ -13,8 +13,8 @@
 | 版本（显示） | `0.5.1-vermeer.4`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
 | 镜像 | `out/skyward-v0.5.1-vermeer.4-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `3a2a1e98b9a6a4e87f7fbe20454365cd71498279c5097d568d4fe1cc916e4359` |
-| ramdisk | 60,774,388 字节（LZ4） |
+| SHA-256 | `f17efbb16a37231b191d23248729d5ca5def3ccb7378ed33705d0e44fe759293` |
+| ramdisk | 60,776,132 字节（LZ4） |
 | 内含 skyward | 11,806,304 字节 · `f214e60f9b7530a011aef8d659fb363773d4e9784166535675dc47626a80eba8` |
 | 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
 | 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.4"`） |
@@ -113,10 +113,10 @@
 ## 6. 发布检查单
 
 - [x] 镜像大小 104,857,600
-- [x] 头部 v4 / kernel 0 / ramdisk 60,774,388
+- [x] 头部 v4 / kernel 0 / ramdisk 60,776,132
 - [x] `system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、`skyward/MiSansVF.ttf` 存在
 - [x] `skyward/kptools`、`skyward/kpimg`、`skyward/sukisu-nova.apk` 在 ramdisk 里（`assets/root/` 的三个资产）
-- [x] 镜像 SHA-256 与构建记录一致（`3a2a1e98…4359`）
+- [x] 镜像 SHA-256 与构建记录一致（`f17efbb1…9293`）
 - [x] 原厂 recovery 的 sha256 与配置 `[stock] recovery` 一致（`58e508fe…c987`）
 - [x] `upstream.lock` = `43ec6da` / `v0.5.1`，`patches/` 9 个补丁与说明一致
 - [x] `devices/vermeer.toml` 的 `[device] version = "0.5.1-vermeer.1"`
