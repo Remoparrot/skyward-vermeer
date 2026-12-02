@@ -13,21 +13,21 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | `v0.5.1-vermeer.2`（显示在「关于本机」与 `dmesg`） |
+| 版本 | `v0.5.1-vermeer.3`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `23c5f16d5a1b0a48aa464de40a37b97c1ce18b2077bdb9cd9e4772797ae847bf` |
-| ramdisk | 60,767,304 字节（LZ4） |
-| 内含 skyward | 11,801,552 字节 · `799a720f9b57bd5d40b48c780b140594e368939f8cc64f98f35291a701bfc934` |
-| 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
+| SHA-256 | `442f1ebaf4802903871a3fccf34cba1955c1ef9cfb09a65af1c40a23d584ffa4` |
+| ramdisk | 60,768,941 字节（LZ4） |
+| 内含 skyward | 11,802,848 字节 · `43f11d8b266c2bff0c73414453c842ee1648612c1024be93c8c631463f6fcb15` |
+| 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 在线更新仓库 | `Remoparrot/skyward-vermeer`（只取本仓库 Release 的 `recovery.img`） |
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（`0001`–`0010`，无 `0005`） |
 | Root 资产 | `assets/root/`：`kptools` + `kpimg` + `sukisu-nova.apk`（12,016,450 B）+ `libskyward_wpe_hook.so`（5,200 B），构建时打进 ramdisk |
-| 真机 | ✅ **浏览器已在 K70 真机验证**（2026-12-02，v0.5.1-vermeer.2：Bing 打开、滚动、收/显顶栏、中文均正常）；Root 的 LKM 写入链路此前也已在 K70 跑通，但应用 su 授权与其余功能仍未逐项复验 |
+| 真机 | ✅ **浏览器、一键 Root、系统更新已在 K70 真机验证**（2026-12-02，v0.5.1-vermeer.2：Bing 打开、滚动、收/显顶栏、中文正常；探针 APK 经 `/system/bin/su` 得到 `uid=0(root)`；系统更新在线发现 `OS3.0.308.0.WNKCNXM`，完整包 7.57 GB）；安装页后台刷入与备份仍未逐项复验 |
 | 风险 | ⚠️ 需要解锁 bootloader；只刷 recovery 分区，详见[安装](docs/04-install.md)；一键 Root 会改 boot 分区，先读 [`docs/08-root.md`](docs/08-root.md) |
 
-> ⚠️ **其余功能未在真机逐项复验**：浏览器已上机（见上），一键 Root 只到 LKM 内核跑通、应用 su 授权链路未闭环，系统更新/安装页/备份未逐项复验。上机前请先读[已知限制](#已知限制)，并留好原厂 recovery。
+> ⚠️ **安装页与备份未在真机逐项复验**：浏览器、一键 Root（含应用 su 授权）与系统更新官方源均已上机跑通；安装页的退出后台、顶部进度条、滚动日志与刷写期禁用入口目前只有代码与单元测试证据。上机前请先读[已知限制](#已知限制)，并留好原厂 recovery。
 >
 > **一句话结论**：vermeer 的 user 0 同样有两份 protector，其中一份绑在 gatekeeper 上；weaver 不可用时回退到它。恢复模式里先让**密钥服务链**起来：`qseecomd` 需要的 `libdmabufheap.so` 只在 VNDK 里，把 VNDK 排到安装系统的库前面，qseecomd / keymint / gatekeeper 才能注册，`/data` 才解得开。详细原理见[设计思路](docs/05-design-notes.md)。
 
@@ -128,7 +128,7 @@ scripts/fetch-stock.sh        # 从官方全量包按 Range 取原厂 recovery
 scripts/build-phone.sh        # 会读 devices/vermeer.toml 的 [device] version
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.5.1-vermeer.3-OS3.0.307.0.WNKCNXM.img
 ```
 
 工具链与 Windows 细节见 [`docs/03-build.md`](docs/03-build.md)。
@@ -148,13 +148,13 @@ scripts/verify-image.sh out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 ## 已知限制
 
 - 只对 **OS3.0.307.0.WNKCNXM** 验证；换底包后服务路径、VINTF、WLAN 固件路径都可能变；
-- **0.5.1 镜像未真机刷入**：只做了编译与镜像结构校验（newc 条目 / root 资产 / 字体 / `device.toml`）；上一份真机记录是 `v0.3.1-vermeer.2`；
-- **一键 Root 的 boot 路径未验证**：K70 的 `boot.img` 样本本机仍缺，`init_boot.img` 只走到 `State::Unsupported`（`kernel_size=0`）；刷 boot 前一定先备份；
-- **浏览器与系统更新未上机**：运行时 52.8 MB 首次下载、沙箱启动、官方更新接口（含 mirom 回退）都没有实测；
+- **0.5.1 镜像已在 K70 真机刷入**：`v0.5.1-vermeer.2` 刷进 recovery_a 后，恢复页 / `/data` 解密 / 触摸 / 浏览器 / 一键 Root / 系统更新均已验证；安装页后台刷入与备份未逐项复验，onyx 镜像仍未上机；
+- **一键 Root**：K70 走 `init_boot` + KernelSU LKM 已闭环（应用 `/system/bin/su` 得到 `uid=0(root)`）；`boot` 路径（KernelPatch）已在原厂 `boot.img` 上离线跑通 `kptools -d/-p/-u`，但未在真机写 boot 后重启验证；刷 boot 前一定先备份；
+- **浏览器与系统更新已在 K70 上机**：运行时 52.8 MB 首次下载、沙箱（uid 99090）启动、Adreno 740 上屏、紧凑栏与中文均通过；系统更新在线发现 `OS3.0.308.0.WNKCNXM`（7.57 GB）；下载并安装整包、自定义源两种路径未实跑；
 - **CI 从未端到端跑通**：本机没有 GitHub Actions 执行记录，发布一直靠本地构建；
 - user 999（第二空间 / 应用分身）解不开；
 - 安装 / 备份 / 恢复 / MTP / 双系统未逐项验证；K70 上把 A/B 整包装到另一槽会报错误 7（recovery 的 `update_engine` 快照路径失败 + `/data` 残留 COW 删不掉），本版未修；
-- Skyward 在线更新已指向 `Remoparrot/skyward-vermeer`（`v0.3.1-vermeer.2` 起）；真机点按更新页与下载回刷尚未实测；
+- Skyward 在线更新已指向 `Remoparrot/skyward-vermeer`；真机已点按检查出新版本（`.2` 页显示 `.3` 可用），下载与回刷未实跑；
 - 恢复模式里 adb 是 root、`ro.adb.secure=0`（与 onyx 相同，供维护用），共享镜像前留意；
 - 解锁 bootloader 会让设备处于 orange state，这是前提，不是本项目造成的。
 

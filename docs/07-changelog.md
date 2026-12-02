@@ -5,6 +5,25 @@
 
 ---
 
+## v0.5.1-vermeer.3（2026-12-02）
+
+**主题：版本号改由设备配置在运行时提供（修 .2 显示成 .1 的问题）。**
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | `out/skyward-v0.5.1-vermeer.3-OS3.0.307.0.WNKCNXM.img` · 104,857,600 字节 |
+| SHA-256 | `442f1ebaf4802903871a3fccf34cba1955c1ef9cfb09a65af1c40a23d584ffa4` |
+| ramdisk | 60,768,941 字节（LZ4） |
+| 内含 skyward | 11,802,848 字节 · `43f11d8b266c2bff0c73414453c842ee1648612c1024be93c8c631463f6fcb15` |
+| 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
+| 真机 | ✅ 同源 .2 已在 K70 验证浏览器 / Root / 系统更新；.3 只改版本号来源与配置读取 |
+
+- **根因**：`crates/skyward-info` 的 `VERSION` 取自 `env!("CARGO_PKG_VERSION")`，而 `.2` 构建时 workspace 的 `Cargo.toml` 仍是 `0.5.1-vermeer.1`，于是关于本机与 Skyward 更新页都把当前版本显示成 `.1`，并永远提示有 `.2` 新版本。
+- **修法**：`[device] version` 改由运行时配置提供——`skyward-config` 新增 `Device::version`，`DeviceInfo` 增加 `skyward_version`，关于页 / Skyward 更新页 / 规格页改读它；GitHub 检查（`Task::CheckSkyward`）也把 `[device] version` 当作「本机版本」参与 semver 比较。这样同一份二进制放进 vermeer 与 onyx 镜像会各自显示正确版本。
+- **兼容**：`[device] version` 为空时回退到 crate 版本，旧配置不会编译或运行失败。
+
+---
+
 ## v0.5.1-vermeer.2（2026-12-02）
 
 **主题：浏览器上真机（紧凑自隐顶栏 / 中文与字体 / fuxi 的 hook）；一键 Root 改为 init_boot 优先的 KernelSU LKM。**
