@@ -1,7 +1,7 @@
 # 现在在哪（00-status）
 
 > 更新日期：2026-12-02
-> 当前版本：**v0.5.1-vermeer.3**
+> 当前版本：**v0.5.1-vermeer.4**
 > 上游基线：`kirklin/skyward` @ `43ec6da`（v0.5.1）
 
 ---
@@ -10,14 +10,14 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本（显示） | `0.5.1-vermeer.3`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
-| 镜像 | `out/skyward-v0.5.1-vermeer.3-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
+| 版本（显示） | `0.5.1-vermeer.4`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
+| 镜像 | `out/skyward-v0.5.1-vermeer.4-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `442f1ebaf4802903871a3fccf34cba1955c1ef9cfb09a65af1c40a23d584ffa4` |
-| ramdisk | 60,768,941 字节（LZ4） |
-| 内含 skyward | 11,802,848 字节 · `43f11d8b266c2bff0c73414453c842ee1648612c1024be93c8c631463f6fcb15` |
+| SHA-256 | `3a2a1e98b9a6a4e87f7fbe20454365cd71498279c5097d568d4fe1cc916e4359` |
+| ramdisk | 60,774,388 字节（LZ4） |
+| 内含 skyward | 11,806,304 字节 · `f214e60f9b7530a011aef8d659fb363773d4e9784166535675dc47626a80eba8` |
 | 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
-| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.3"`） |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.4"`） |
 | 底包 | HyperOS OS3.0.307.0.WNKCNXM（Android 16） |
 | 原厂 recovery | 104,857,600 字节 · `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（编号 0001–0010，跳过 0005） |
@@ -77,14 +77,14 @@
 | 换底包 | ⚠️ | 只对 OS3.0.307.0.WNKCNXM 验证；换版本要重验服务路径 / VINTF / WLAN 固件 |
 | `setprop ctl.stop recovery` | ❌ | 实测会重启整机，禁止使用 |
 | 恢复模式 adb | ⚠️ | root + `ro.adb.secure=0`（打包器按上游设计写入），共享镜像前留意 |
-| 发布资产 | ✅ | `v0.5.1-vermeer.3` 已发布；`SHA256SUMS` 为新条目（`442f1eba` / `58e508fe…c987`），资产名 `recovery.img` / `recovery-stock-OS3.0.307.0.WNKCNXM.img` |
+| 发布资产 | ✅ | `v0.5.1-vermeer.4` 已发布；`SHA256SUMS` 为新条目（`3a2a1e98` / `58e508fe…c987`），资产名 `recovery.img` / `recovery-stock-OS3.0.307.0.WNKCNXM.img` |
 | 文档数字 | ✅ | 本版 ramdisk 905 个 cpio 条目（`skyward-pack list`）；内含 `system/bin/recovery` 11,766,176 字节（`033e4725…a9ef`）、`skyward/system-init` 1,037,928 字节（`23c85777…e73`） |
 
 ---
 
 ## 4. 当前阻塞 / 下一步
 
-0. **真机刷入复验（第一优先）**：`fastboot flash recovery_b out/skyward-v0.5.1-vermeer.3-OS3.0.307.0.WNKCNXM.img` → `fastboot reboot recovery`；回滚仍是 `fastboot flash recovery_b recovery-stock-OS3.0.307.0.WNKCNXM.img`。重点看触摸、`/data` 自动解密、user 0 CE、WLAN、首页读数有没有被 0.5.1 的 UI 重构打坏。
+0. **真机刷入复验（第一优先）**：`fastboot flash recovery_b out/skyward-v0.5.1-vermeer.4-OS3.0.307.0.WNKCNXM.img` → `fastboot reboot recovery`；回滚仍是 `fastboot flash recovery_b recovery-stock-OS3.0.307.0.WNKCNXM.img`。重点看触摸、`/data` 自动解密、user 0 CE、WLAN、首页读数有没有被 0.5.1 的 UI 重构打坏。
 1. **一键 Root 复核**：K70 的 init_boot LKM 与应用 su 授权已闭环；剩余是重复刷入的回归测试（清空 `/data` 后再走一遍安装页）。
 2. **浏览器**：真机首次下载运行时并核对 `runtime.zst` 的 52,805,378 字节 / `7ebfb25d…`；看沙箱启动、`blit_argb` 上屏、触摸映射与退出回收。
 3. **系统更新**：官方接口已真机验证（见第 2 节）；剩余：真正下载一次完整包并进安装、自定义源两种路径（`/data` 已解密 / 未解密）各试一次。
@@ -113,10 +113,10 @@
 ## 6. 发布检查单
 
 - [x] 镜像大小 104,857,600
-- [x] 头部 v4 / kernel 0 / ramdisk 60,768,941
+- [x] 头部 v4 / kernel 0 / ramdisk 60,774,388
 - [x] `system/bin/recovery`、`skyward/system-init`、`skyward/device.toml`、`skyward/MiSansVF.ttf` 存在
 - [x] `skyward/kptools`、`skyward/kpimg`、`skyward/sukisu-nova.apk` 在 ramdisk 里（`assets/root/` 的三个资产）
-- [x] 镜像 SHA-256 与构建记录一致（`442f1eba…ffa4`）
+- [x] 镜像 SHA-256 与构建记录一致（`3a2a1e98…4359`）
 - [x] 原厂 recovery 的 sha256 与配置 `[stock] recovery` 一致（`58e508fe…c987`）
 - [x] `upstream.lock` = `43ec6da` / `v0.5.1`，`patches/` 9 个补丁与说明一致
 - [x] `devices/vermeer.toml` 的 `[device] version = "0.5.1-vermeer.1"`
@@ -127,4 +127,4 @@
 - [ ] 系统更新官方源联网（索引解析已离线核对，接口与设备端未验证）
 - [ ] CI 首次真实运行（未验证）
 - [x] `SHA256SUMS` 更新到 0.5.1
-- [x] Release `v0.5.1-vermeer.3`（已发布）
+- [x] Release `v0.5.1-vermeer.4`（已发布）
