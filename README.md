@@ -13,21 +13,21 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | `v0.5.1-vermeer.1`（显示在「关于本机」与 `dmesg`） |
+| 版本 | `v0.5.1-vermeer.2`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `6665f1a6c20aba3f16b3f3ddba46e3f3e33862bef2acf86256b3ec4a60f213ff` |
-| ramdisk | 60,740,278 字节（LZ4） |
-| 内含 skyward | 11,766,176 字节 · `033e472519add337d2a020d2a5bc377cc6871db7205d78eca465b77f9fd6a9ef` |
+| SHA-256 | `23c5f16d5a1b0a48aa464de40a37b97c1ce18b2077bdb9cd9e4772797ae847bf` |
+| ramdisk | 60,767,304 字节（LZ4） |
+| 内含 skyward | 11,801,552 字节 · `799a720f9b57bd5d40b48c780b140594e368939f8cc64f98f35291a701bfc934` |
 | 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 在线更新仓库 | `Remoparrot/skyward-vermeer`（只取本仓库 Release 的 `recovery.img`） |
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（`0001`–`0010`，无 `0005`） |
-| Root 资产 | `assets/root/`：`kptools` + `kpimg` + `sukisu-nova.apk`（12,016,450 B），构建时打进 ramdisk |
-| 真机 | ⏳ **本版未在真机刷入**：0.5.1 整条线迁完之后只做了编译与镜像结构校验；仓库里最近一次真机验证是 `v0.3.1-vermeer.2`（2026-11-20，`/data` 自动解密、user 0 CE、5 GHz WLAN、锁屏、文件管理、首页读数） |
+| Root 资产 | `assets/root/`：`kptools` + `kpimg` + `sukisu-nova.apk`（12,016,450 B）+ `libskyward_wpe_hook.so`（5,200 B），构建时打进 ramdisk |
+| 真机 | ✅ **浏览器已在 K70 真机验证**（2026-12-02，v0.5.1-vermeer.2：Bing 打开、滚动、收/显顶栏、中文均正常）；Root 的 LKM 写入链路此前也已在 K70 跑通，但应用 su 授权与其余功能仍未逐项复验 |
 | 风险 | ⚠️ 需要解锁 bootloader；只刷 recovery 分区，详见[安装](docs/04-install.md)；一键 Root 会改 boot 分区，先读 [`docs/08-root.md`](docs/08-root.md) |
 
-> ⚠️ **未在真机复验**：0.5.1 的镜像已经构建、镜像结构已校验（newc 条目、root 资产、字体、`device.toml` 全在），但没有刷进 K70。上机前请先读[已知限制](#已知限制)，并留好原厂 recovery。
+> ⚠️ **其余功能未在真机逐项复验**：浏览器已上机（见上），一键 Root 只到 LKM 内核跑通、应用 su 授权链路未闭环，系统更新/安装页/备份未逐项复验。上机前请先读[已知限制](#已知限制)，并留好原厂 recovery。
 >
 > **一句话结论**：vermeer 的 user 0 同样有两份 protector，其中一份绑在 gatekeeper 上；weaver 不可用时回退到它。恢复模式里先让**密钥服务链**起来：`qseecomd` 需要的 `libdmabufheap.so` 只在 VNDK 里，把 VNDK 排到安装系统的库前面，qseecomd / keymint / gatekeeper 才能注册，`/data` 才解得开。详细原理见[设计思路](docs/05-design-notes.md)。
 
@@ -128,7 +128,7 @@ scripts/fetch-stock.sh        # 从官方全量包按 Range 取原厂 recovery
 scripts/build-phone.sh        # 会读 devices/vermeer.toml 的 [device] version
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 ```
 
 工具链与 Windows 细节见 [`docs/03-build.md`](docs/03-build.md)。

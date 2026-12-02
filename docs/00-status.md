@@ -1,7 +1,7 @@
 # 现在在哪（00-status）
 
 > 更新日期：2026-12-02
-> 当前版本：**v0.5.1-vermeer.1**
+> 当前版本：**v0.5.1-vermeer.2**
 > 上游基线：`kirklin/skyward` @ `43ec6da`（v0.5.1）
 
 ---
@@ -10,20 +10,20 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本（显示） | `0.5.1-vermeer.1`（`dmesg` / 关于本机，来自 `devices/vermeer.toml` 的 `[device] version`） |
-| 镜像 | `out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
+| 版本（显示） | `0.5.1-vermeer.2`（`dmesg` / 关于本机，来自 `devices/vermeer.toml` 的 `[device] version`） |
+| 镜像 | `out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `6665f1a6c20aba3f16b3f3ddba46e3f3e33862bef2acf86256b3ec4a60f213ff` |
-| ramdisk | 60,740,278 字节（LZ4） |
-| 内含 skyward | 11,766,176 字节 · `033e472519add337d2a020d2a5bc377cc6871db7205d78eca465b77f9fd6a9ef` |
+| SHA-256 | `23c5f16d5a1b0a48aa464de40a37b97c1ce18b2077bdb9cd9e4772797ae847bf` |
+| ramdisk | 60,767,304 字节（LZ4） |
+| 内含 skyward | 11,801,552 字节 · `799a720f9b57bd5d40b48c780b140594e368939f8cc64f98f35291a701bfc934` |
 | 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
-| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.1"`） |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.2"`） |
 | 底包 | HyperOS OS3.0.307.0.WNKCNXM（Android 16） |
 | 原厂 recovery | 104,857,600 字节 · `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（编号 0001–0010，跳过 0005） |
-| Root 资产 | `assets/root/`：`kptools` 248,616 B、`kpimg` 294,384 B、`sukisu-nova.apk` 12,016,450 B（`1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85`） |
+| Root 资产 | `assets/root/`：`kptools` 248,616 B、`kpimg` 294,384 B、`sukisu-nova.apk` 12,016,450 B、`libskyward_wpe_hook.so` 5,200 B（`1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85`） |
 
-> **本版尚未在真机刷入**。仓库里最近一次真机验证仍然是 `v0.3.1-vermeer.2`（2026-11-20）；本版只做到编译、镜像结构与压缩包内容校验。
+> **本版浏览器已在 K70 真机验证**（2026-12-02：Bing 打开、滚动、收/显顶栏、中文字体均正常）；一键 Root 的 LKM 写入链路在 K70 跑通（管理器显示 LKM/工作中），应用 su 授权仍未闭环；系统更新、安装页、备份未逐项复验。
 
 发布资产在 [Releases](https://github.com/Remoparrot/skyward-vermeer/releases)；仓库里只有源码、补丁、配置和文档。
 
@@ -55,13 +55,13 @@
 
 | 项 | 状态 | 说明 |
 | --- | --- | --- |
-| 真机刷入 | ⏳ 未验证 | `fastboot flash recovery_b` 后能否进 recovery、触摸 / `/data` 解密 / user 0 CE 是否照旧，本版都没跑 |
-| 一键 Root | ⏳ 镜像级已校验 | 2026-12-02 用本机 K70 原厂 `boot.img`（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64）跑通 `kptools -d/-p/-u`（kpimg 0xe00）：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 得到 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 还原后仅 32 B 差异。**未验证**：写入真机 boot、重启后系统能否起来、管理器安装 |
-| 浏览器 | ⏳ 未验证 | 运行时首次下载（52.8 MB）、沙箱 worker（uid 99090）启动、`blit_argb` 上屏、触摸坐标映射都没上机 |
+| 真机刷入 | ✅ 部分 | 2026-12-02 已把 v0.5.1-vermeer.2 刷进 K70 的 recovery_a 并启动：恢复页、解密、触摸注入、浏览器页均正常；`/data` 解密与 user 0 CE 沿用、未逐项复验 |
+| 一键 Root | ✅ LKM 真机跑通 / ⏳ 应用授权 | 有 `init_boot` 的机型走 KernelSU LKM：K70 上 recovery 已成功把 ksud 3.0.0 打的 init_boot 写回，重启后 SukiSU Nova 显示 LKM / 工作中、ksud 以 root 运行；应用 su 授权链路仍未闭环。旧的 KernelPatch 离线校验（原厂 boot.img（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64）跑通 `kptools -d/-p/-u`（kpimg 0xe00）：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 得到 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 还原后仅 32 B 差异。**未验证**：写入真机 boot、重启后系统能否起来、管理器安装 |
+| 浏览器 | ✅ 真机通过 | 运行时下载/展开、jail（uid 99090）、Turnip/Adreno 渲染、上屏、触摸滚动、紧凑栏收/显、中文（MiSans）都已在 K70 跑通；下载事件能收到，但文件生命周期尚无管理 |
 | 系统更新（官方源） | ⏳ 部分离线校验 | 2026-12-02 用与 `official.rs` 相同的解析逻辑对线上 `mirom.ezbox.idv.tw/phone/{vermeer,onyx}/` 实测：大陆稳定版的「卡刷包」块、最新版本/大小/MD5 字段都能解析，选中 bigota 的 `vermeer-ota_full-OS3.0.308.0.WNKCNXM-user-16.0-0534f299eb.zip`（MD5 `0534f299eb014d7f9a14c92bb8454b8b`，7.0G）；官方更新接口 `update.miui.com` 与自定义源仍未实测 |
 | 安装页后台刷入 | ⏳ 未验证 | 退出页面后台继续、顶部进度条、滚动日志、刷入期间禁用关机 / 重启 / 切系统，都只在代码层面存在 |
 | CI | ❌ 未上线 | 工作流文件已写好但**没有推到 GitHub**（token 缺 `workflow` scope）；GitHub Actions 不会运行，发布靠本机构建 |
-| GPU / 渲染质量 | ⏳ 未验证 | 浏览器用软件渲染路径；真机上的帧率与色彩未看 |
+| GPU / 渲染质量 | ✅ 可用 | Adreno 740 + Turnip/Zink 正常出图；30fps 上限 + 只画最新帧后空闲 CPU 约 3.5%，滚动观感仍偏慢，未做定量帧率统计 |
 
 ---
 
@@ -77,20 +77,20 @@
 | 换底包 | ⚠️ | 只对 OS3.0.307.0.WNKCNXM 验证；换版本要重验服务路径 / VINTF / WLAN 固件 |
 | `setprop ctl.stop recovery` | ❌ | 实测会重启整机，禁止使用 |
 | 恢复模式 adb | ⚠️ | root + `ro.adb.secure=0`（打包器按上游设计写入），共享镜像前留意 |
-| 发布资产 | ✅ | `v0.5.1-vermeer.1` 已发布；`SHA256SUMS` 已是 0.5.1 条目（`6665f1a6…213ff` / `58e508fe…c987`），资产名 `recovery.img` / `recovery-stock-OS3.0.307.0.WNKCNXM.img` |
+| 发布资产 | ✅ | `v0.5.1-vermeer.2` 已发布；`SHA256SUMS` 为新条目（`23c5f16d` / `58e508fe…c987`），资产名 `recovery.img` / `recovery-stock-OS3.0.307.0.WNKCNXM.img` |…47bf
 | 文档数字 | ✅ | 本版 ramdisk 905 个 cpio 条目（`skyward-pack list`）；内含 `system/bin/recovery` 11,766,176 字节（`033e4725…a9ef`）、`skyward/system-init` 1,037,928 字节（`23c85777…e73`） |
 
 ---
 
 ## 4. 当前阻塞 / 下一步
 
-0. **真机刷入复验（第一优先）**：`fastboot flash recovery_b out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img` → `fastboot reboot recovery`；回滚仍是 `fastboot flash recovery_b recovery-stock-OS3.0.307.0.WNKCNXM.img`。重点看触摸、`/data` 自动解密、user 0 CE、WLAN、首页读数有没有被 0.5.1 的 UI 重构打坏。
+0. **真机刷入复验（第一优先）**：`fastboot flash recovery_b out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img` → `fastboot reboot recovery`；回滚仍是 `fastboot flash recovery_b recovery-stock-OS3.0.307.0.WNKCNXM.img`。重点看触摸、`/data` 自动解密、user 0 CE、WLAN、首页读数有没有被 0.5.1 的 UI 重构打坏。
 1. **一键 Root 的 boot 路径**：本机已有 K70 原厂 `boot.img`，离线 `kptools -d/-p/-u` 已通过（见 [`08-root.md`](08-root.md) 第 7 节）；剩下真机 `fastboot flash boot` 与重启验证。`init_boot` 仍只走到 `State::Unsupported`。
 2. **浏览器**：真机首次下载运行时并核对 `runtime.zst` 的 52,805,378 字节 / `7ebfb25d…`；看沙箱启动、`blit_argb` 上屏、触摸映射与退出回收。
 3. **系统更新**：联网验证官方接口（含回退到 mirom 索引）；自定义源两种路径（`/data` 已解密 / 未解密）各试一次。
 4. **安装页**：整包刷入时退出页面，确认后台继续、顶部进度条可点回、日志滚动、刷入期间按钮被禁用。
 5. **CI**：先在 GitHub 上手动 `workflow_dispatch`（`publish=false`）跑一次 `release.yml`，确认 NDK 下载、`lz4`、`fetch-stock`、`cargo build --workspace` 四步；`sync-upstream.yml` 观察第一次是否直接 no-op（lock 已等于 v0.5.1）。
-6. **发布**：0.5.1 已发布（`v0.5.1-vermeer.1`），发版流程见 `agent.md` §6；下个版本按同一流程走。
+6. **发布**：0.5.1 已发布两版（`v0.5.1-vermeer.1`、`v0.5.1-vermeer.2`），发版流程见 `agent.md` §6；下个版本按同一流程走。
 7. **上游继续演进**：0.5.1 之后的新提交走 `sync-upstream.yml`；补丁重生成后要重跑本机构建与镜像结构校验。
 
 ---
@@ -127,4 +127,4 @@
 - [ ] 系统更新官方源联网（索引解析已离线核对，接口与设备端未验证）
 - [ ] CI 首次真实运行（未验证）
 - [x] `SHA256SUMS` 更新到 0.5.1
-- [x] Release `v0.5.1-vermeer.1`（已发布）
+- [x] Release `v0.5.1-vermeer.2`（已发布）

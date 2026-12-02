@@ -5,6 +5,41 @@
 
 ---
 
+## v0.5.1-vermeer.2（2026-12-02）
+
+**主题：浏览器上真机（紧凑自隐顶栏 / 中文与字体 / fuxi 的 hook）；一键 Root 改为 init_boot 优先的 KernelSU LKM。**
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | `out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img` · 104,857,600 字节 |
+| SHA-256 | `23c5f16d5a1b0a48aa464de40a37b97c1ce18b2077bdb9cd9e4772797ae847bf` |
+| ramdisk | 60,767,304 字节（LZ4） |
+| 内含 skyward | 11,801,552 字节 · `799a720f9b57bd5d40b48c780b140594e368939f8cc64f98f35291a701bfc934` |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.2"`） |
+| 底包 | OS3.0.307.0.WNKCNXM（Android 16） |
+| 原厂 recovery | `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
+
+### 新增（用户可见）
+
+- 浏览器页改为覆盖式紧凑顶栏（× / ‹ / › / 地址栏 / 刷新）：手指落到页面即收起，点顶部 26dp 条再出现；页面满宽，键盘不再把页面压成窄条；
+- 画面更新限制在 30fps、只画最新一帧：空闲 CPU 从约 35% 降到 3.5%；
+- 移植 fuxi（小米 13）浏览器内嵌的 `libskyward_wpe_hook.so`：移动 UA、导航转下载；镜像新增 `skyward/libskyward_wpe_hook.so`（5,200 B）；
+- MiSans 字体绑进 jail，中文页面不再豆腐块；
+- 一键 Root：有 `init_boot` 分区的机型默认走 KernelSU LKM（从管理器 APK 解出 ksud 3.0.0 → `ksud boot-patch` → 校验 `kernelsu.ko` → 写回并回读），无 init_boot 的机型保留 KernelPatch。
+
+### 真机
+
+- K70 已刷入本版：Bing 正常打开、触摸滚动、收/显顶栏、中文显示均通过；Root 的 LKM 写入与内核加载此前已在 K70 跑通（SukiSU Nova 显示 LKM / 工作中），应用 su 授权仍在验证；
+- onyx 未刷入（无设备）。
+
+### 已知问题
+
+- 浏览器下载事件能收到，但下载文件在浏览器关闭后会被 worker 清理，尚无下载列表页；
+- hook 的 UA 固定为小米 13（2211133G），K70 上机型串不真实；
+- 真机只覆盖浏览器，其余功能未逐项复验。
+
+---
+
 ## v0.5.1-vermeer.1（2026-12-02）
 
 **主题：整条线迁到上游 0.5.1（`43ec6da`），补丁换代；新增一键 Root、WPE 浏览器、系统更新与安装页改进。**
