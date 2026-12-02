@@ -71,6 +71,7 @@
 ## 7. 未验证 / 已知限制
 
 - **boot 补丁只做到镜像级离线校验**（2026-12-02）：本机 K70 原厂 `boot.img`（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64，offset 4096）用 `kptools`（0.13.9 msys2 构建）+ 镜像内 `kpimg`（版本 0xe00）验证：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 打出 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 能还原（kernel 回到 47,577,600 B，仅 32 B 与原始不同），`-v -k` 输出 `e00`；`init_boot.img` 仍只验证 `State::Unsupported`（`kernel_size=0`）。**未验证**：真机写 boot、重启后系统能否起来（AVB 校验若还开着可能起不来）、`/data/app` 管理器安装；
+- **镜像内 root 资产已逐一核对**（2026-12-02，两张已发布镜像）：`skyward/kptools` 248,616 B（sha256 `f5264c91…`，模式 100644，运行时由 `ensure_executable` 补 x 位）、`skyward/kpimg` 294,384 B（首 8 字节 `KP1158\0\0`，与 `root.rs` 的 `KP_MAGIC` 一致）、`skyward/sukisu-nova.apk` 12,016,450 B / sha256 `1202adb8…ac85`（与 `MANAGER_APK_LEN` / `MANAGER_APK_SHA256` 一致）；`plan()` 的 `missing_tools()` 只查文件存在性，APK 的长度与哈希是在写入 `/data/app` 时校验的。
 - 页面三档状态、进度阶段、完成文案都只在代码里，未上机点过；
 - `/cache/skyward/root` 这条回退路径没在「`/data` 未解密」的真实场景里跑过；
 - SukiSU Nova 管理器装上后能否正常打开、能否拿到 root 授权，未验证；
