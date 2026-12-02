@@ -58,7 +58,7 @@
 | 真机刷入 | ⏳ 未验证 | `fastboot flash recovery_b` 后能否进 recovery、触摸 / `/data` 解密 / user 0 CE 是否照旧，本版都没跑 |
 | 一键 Root | ⏳ 镜像级已校验 | 2026-12-02 用本机 K70 原厂 `boot.img`（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64）跑通 `kptools -d/-p/-u`（kpimg 0xe00）：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 得到 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 还原后仅 32 B 差异。**未验证**：写入真机 boot、重启后系统能否起来、管理器安装 |
 | 浏览器 | ⏳ 未验证 | 运行时首次下载（52.8 MB）、沙箱 worker（uid 99090）启动、`blit_argb` 上屏、触摸坐标映射都没上机 |
-| 系统更新（官方源） | ⏳ 未验证 | 官方接口需要联网；本机无 GitHub 直连（源码走 gh-proxy），没有实测过接口返回与回退索引 |
+| 系统更新（官方源） | ⏳ 部分离线校验 | 2026-12-02 用与 `official.rs` 相同的解析逻辑对线上 `mirom.ezbox.idv.tw/phone/{vermeer,onyx}/` 实测：大陆稳定版的「卡刷包」块、最新版本/大小/MD5 字段都能解析，选中 bigota 的 `vermeer-ota_full-OS3.0.308.0.WNKCNXM-user-16.0-0534f299eb.zip`（MD5 `0534f299eb014d7f9a14c92bb8454b8b`，7.0G）；官方更新接口 `update.miui.com` 与自定义源仍未实测 |
 | 安装页后台刷入 | ⏳ 未验证 | 退出页面后台继续、顶部进度条、滚动日志、刷入期间禁用关机 / 重启 / 切系统，都只在代码层面存在 |
 | CI | ❌ 未上线 | 工作流文件已写好但**没有推到 GitHub**（token 缺 `workflow` scope）；GitHub Actions 不会运行，发布靠本机构建 |
 | GPU / 渲染质量 | ⏳ 未验证 | 浏览器用软件渲染路径；真机上的帧率与色彩未看 |
@@ -124,7 +124,7 @@
 - [x] 一键 Root 镜像级离线校验（K70 原厂 `boot.img` 上 `kptools -d/-p/-u` 通过）
 - [ ] 一键 Root 真机写入 boot 并重启（未验证）
 - [ ] 浏览器运行时下载与沙箱（未验证）
-- [ ] 系统更新官方源联网（未验证）
+- [ ] 系统更新官方源联网（索引解析已离线核对，接口与设备端未验证）
 - [ ] CI 首次真实运行（未验证）
 - [x] `SHA256SUMS` 更新到 0.5.1
 - [x] Release `v0.5.1-vermeer.1`（已发布）
