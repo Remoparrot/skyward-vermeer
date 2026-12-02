@@ -1,6 +1,6 @@
 # Skyward for vermeer · Redmi K70
 
-> 把 [Skyward](https://github.com/kirklin/skyward)（Rust 从零写的第三方 recovery）移植到 **Redmi K70（vermeer）**：触摸可用、`/data` 自动解密、**user 0 的 CE 存储（相册 / 微信）能用锁屏密码解开**，5 GHz WLAN、振动、recovery 锁屏、双击亮屏、文件管理都在；只改写 recovery 分区、不动用户数据。
+> 把 [Skyward](https://github.com/kirklin/skyward)（Rust 从零写的第三方 recovery）移植到 **Redmi K70（vermeer）**：触摸可用、`/data` 自动解密、**user 0 的 CE 存储（相册 / 微信）能用锁屏密码解开**，5 GHz WLAN、振动、recovery 锁屏、双击亮屏、文件管理都在；0.5.1 起还有一键 Root（SukiSU Nova + KernelPatch）、WPE 浏览器（运行时首次使用下载）和系统更新。只改写 recovery 分区、不动用户数据。
 
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 [![Device](https://img.shields.io/badge/device-vermeer%20%C2%B7%20Redmi%20K70-green)](#设备)
@@ -13,18 +13,22 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | `v0.3.1-vermeer.2`（显示在「关于本机」与 `dmesg`） |
+| 版本 | `v0.5.1-vermeer.1`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `939ac15919c39dc702f0c4a1ba9067375654adbd6f6280b77c4318ca499194c3` |
-| ramdisk | 48,634,892 字节（LZ4）· 903 个 cpio 条目 |
-| 内含 skyward | 9,021,808 字节 · `cb70f427b250a97fa4dca3519eebf34ccd083824a4c14b396d834b00b1268034` |
+| SHA-256 | `2abc8a8d0347f035a6ebbadf568c4f7c7596bf79d8bad595cf78f041fb50fb0d` |
+| ramdisk | 60,739,920 字节（LZ4） |
+| 内含 skyward | 11,765,536 字节 · `403488bbcd0d1f5770fe8d2483033a6af80f508c344fe7e738db7dcfcd9f2c17` |
+| 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 在线更新仓库 | `Remoparrot/skyward-vermeer`（只取本仓库 Release 的 `recovery.img`） |
-| 上游 | `kirklin/skyward` @ `bd34c05`（v0.3.1）+ 8 个补丁 |
-| 真机 | ✅ 已刷入 K70 并验证：`/data` 自动解密、user 0 CE（`/sdcard` 与 `/data/media/0` 可读）、5 GHz WLAN（`CMCC-A9s7-5G`，5260 MHz / 160 MHz）、锁屏、文件管理、分区工具入口、首页读数、关于页版本 |
-| 风险 | ⚠️ 需要解锁 bootloader；只刷 recovery 分区，详见[安装](docs/04-install.md) |
+| 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（`0001`–`0010`，无 `0005`） |
+| Root 资产 | `assets/root/`：`kptools` + `kpimg` + `sukisu-nova.apk`（12,016,450 B），构建时打进 ramdisk |
+| 真机 | ⏳ **本版未在真机刷入**：0.5.1 整条线迁完之后只做了编译与镜像结构校验；仓库里最近一次真机验证是 `v0.3.1-vermeer.2`（2026-11-20，`/data` 自动解密、user 0 CE、5 GHz WLAN、锁屏、文件管理、首页读数） |
+| 风险 | ⚠️ 需要解锁 bootloader；只刷 recovery 分区，详见[安装](docs/04-install.md)；一键 Root 会改 boot 分区，先读 [`docs/08-root.md`](docs/08-root.md) |
 
+> ⚠️ **未在真机复验**：0.5.1 的镜像已经构建、镜像结构已校验（newc 条目、root 资产、字体、`device.toml` 全在），但没有刷进 K70。上机前请先读[已知限制](#已知限制)，并留好原厂 recovery。
+>
 > **一句话结论**：vermeer 的 user 0 同样有两份 protector，其中一份绑在 gatekeeper 上；weaver 不可用时回退到它。恢复模式里先让**密钥服务链**起来：`qseecomd` 需要的 `libdmabufheap.so` 只在 VNDK 里，把 VNDK 排到安装系统的库前面，qseecomd / keymint / gatekeeper 才能注册，`/data` 才解得开。详细原理见[设计思路](docs/05-design-notes.md)。
 
 ### 能力
@@ -50,7 +54,10 @@
 | 下载 | ⚠️ | 上游页面在；未逐项点验 |
 | 禁用 AVB 2.0 | ⚠️ | 页面在；**未测试**，也不建议在这个机型上用 |
 | 双系统 / OTA / fastbootd | ⚠️ | 未在 vermeer 上验证，不建议依赖 |
-| KernelSU root | ⏳ | 未做；K70 是 init_boot 机型，需要单独 patch `init_boot_b` |
+| 一键 Root（SukiSU Nova + KernelPatch） | ⚠️ | 安装页 →「Root」：recovery 内用 `kptools` 给当前槽位 boot 打 KernelPatch、备份原 boot、生成 superkey，并把 SukiSU Nova 管理器装到 `/data/app`；可无损移除。**未真机验证**：K70 的 `boot.img` 样本本机仍缺，只对 `init_boot.img` 做过「不支持」校验（`kernel_size=0`）。用法见 [`docs/08-root.md`](docs/08-root.md) |
+| 浏览器 | ⚠️ | 主界面「下载」下面；WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，`Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release），跑在 uid 99090 的沙箱 worker 里；未真机点按，实现说明见 [`docs/browser.md`](docs/browser.md) |
+| 系统更新 | ⚠️ | 默认按机型读小米官方卡刷包（官方更新接口，失败回退 `mirom.ezbox.idv.tw` 索引）；支持自定义下载源（`/data/skyward/update-source.txt`，`/data` 未解密时 `/cache/skyward/update-source.txt`），下载完成直接进安装；未联网实测 |
+| 安装页 | ⚠️ | 刷入中可退出页面转后台继续；屏幕顶部常驻进度条（点击回到对应页面）；进度卡下滚动日志（`update_engine` 日志优先）；刷入期间禁用关机 / 重启 / 切系统；未真机验证 |
 
 ---
 
@@ -61,7 +68,7 @@ Skyward 不是 TWRP 的换皮，也不是 AOSP recovery：它用 Rust 从零写�
 本仓库是 Skyward 的 **Redmi K70（vermeer）设备移植**，不是上游官方仓库。它包含：
 
 - `devices/vermeer.toml`（屏幕、触摸、WLAN、振动、备份、底包、显示版本）；
-- 相对上游 v0.3.1 的 8 个补丁（Windows 构建、CE 回退、配置/WLAN/振动/库路径、下载与更新、UI、版本、安装期进度与回刷、库顺序与版本/文件管理入口）；
+- 相对上游 v0.5.1（`43ec6da`）的 9 个补丁（编号 `0001`–`0010`，跳过 `0005`）：Windows 宿主构建、设备配置、网络（官方卡刷包 / 自定义源）、安装进度、UI（Root / 浏览器 / 更新源页）、Recovery 运行时接线、KernelPatch 一键 Root、WPE 浏览器宿主、文档与规则；逐条见 [`patches/README.md`](patches/README.md)；
 - 可复现的构建脚本（取上游、取原厂镜像、编译、打包、校验）；
 - 真机验证记录、设计思路、踩坑、排错、版本记录；
 - 一个可以直接刷的 Release 镜像。
@@ -115,22 +122,36 @@ fastboot flash recovery_b recovery-stock-OS3.0.307.0.WNKCNXM.img
 
 ```sh
 export ANDROID_NDK=/path/to/android-ndk-r29
-scripts/bootstrap.sh          # 只在第一次：取上游 bd34c05 + 打 8 个补丁
+scripts/bootstrap.sh          # 只在第一次：取上游 43ec6da（v0.5.1）+ 打 9 个补丁
 scripts/build-pack.sh
 scripts/fetch-stock.sh        # 从官方全量包按 Range 取原厂 recovery
 scripts/build-phone.sh        # 会读 devices/vermeer.toml 的 [device] version
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
 ```
 
 工具链与 Windows 细节见 [`docs/03-build.md`](docs/03-build.md)。
 
 ---
 
+## CI / 自动构建
+
+- **发布**：[`release.yml`](.github/workflows/release.yml) 在 push `v*` tag、手动触发、或每周一定时，于 Linux runner 上从零取上游、打补丁、取原厂底包、编译、打镜像、校验并发 Release（`recovery.img`、`recovery-stock-OS3.0.307.0.WNKCNXM.img`、`SHA256SUMS`）；
+- **跟随上游**：[`sync-upstream.yml`](.github/workflows/sync-upstream.yml) 每周检查 `kirklin/skyward` 的新 Release，把 `patches/` 重放到新 commit 并跑 `cargo check`；通过就开 PR，冲突/失败就开 issue，**不自动合并**；
+- **上游 pin**：[`upstream.lock`](upstream.lock)（当前 `43ec6da` / `v0.5.1`），`scripts/bootstrap.sh` 默认读它；换 lock 之后 `vendor/skyward` 里的旧标记对不上，需要 `rm -rf vendor/skyward` 重来（0.5.1 的 9 个补丁就是按 `43ec6da` 重生成的）。
+
+工作流说明、权限、缓存与排错见 [`docs/09-ci.md`](docs/09-ci.md)。
+
+---
+
 ## 已知限制
 
 - 只对 **OS3.0.307.0.WNKCNXM** 验证；换底包后服务路径、VINTF、WLAN 固件路径都可能变；
+- **0.5.1 镜像未真机刷入**：只做了编译与镜像结构校验（newc 条目 / root 资产 / 字体 / `device.toml`）；上一份真机记录是 `v0.3.1-vermeer.2`；
+- **一键 Root 的 boot 路径未验证**：K70 的 `boot.img` 样本本机仍缺，`init_boot.img` 只走到 `State::Unsupported`（`kernel_size=0`）；刷 boot 前一定先备份；
+- **浏览器与系统更新未上机**：运行时 52.8 MB 首次下载、沙箱启动、官方更新接口（含 mirom 回退）都没有实测；
+- **CI 从未端到端跑通**：本机没有 GitHub Actions 执行记录，发布一直靠本地构建；
 - user 999（第二空间 / 应用分身）解不开；
 - 安装 / 备份 / 恢复 / MTP / 双系统未逐项验证；K70 上把 A/B 整包装到另一槽会报错误 7（recovery 的 `update_engine` 快照路径失败 + `/data` 残留 COW 删不掉），本版未修；
 - Skyward 在线更新已指向 `Remoparrot/skyward-vermeer`（`v0.3.1-vermeer.2` 起）；真机点按更新页与下载回刷尚未实测；
@@ -153,6 +174,9 @@ scripts/verify-image.sh out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 | [`docs/06-pitfalls.md`](docs/06-pitfalls.md) | 踩过的坑：现象 → 根因 → 解法 → 预防 |
 | [`docs/07-changelog.md`](docs/07-changelog.md) | 版本记录与哈希 |
 | [`docs/08-troubleshooting.md`](docs/08-troubleshooting.md) | 症状 → 检查 → 处置 |
+| [`docs/08-root.md`](docs/08-root.md) | 一键 Root：怎么用、文件落在哪、superkey、风险与回滚 |
+| [`docs/browser.md`](docs/browser.md) | WPE 浏览器宿主的实现说明（运行时首次使用时下载） |
+| [`docs/09-ci.md`](docs/09-ci.md) | CI：自动构建、Release、跟随上游、本地等价流程 |
 | [`docs/sessions/`](docs/sessions/) | 每次会话的 7 节记录 |
 
 ---
@@ -160,6 +184,6 @@ scripts/verify-image.sh out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 ## 许可与致谢
 
 - 本仓库与镜像中的 Skyward 代码来自 [kirklin/skyward](https://github.com/kirklin/skyward)（GPL-3.0），本项目在其上做设备移植；详见 [`NOTICE.md`](NOTICE.md)；
-- 上游：`bd34c05`（v0.3.1，2026-11-13）；
+- 上游：`43ec6da`（v0.5.1，2026-11）；
 - 原厂 recovery 提取自小米官方全量包，仅用于重打包与回滚，不随仓库分发完整固件；
 - Xiaomi、Redmi、HyperOS 是小米通讯技术有限公司的商标，本项目与小米无隶属关系。

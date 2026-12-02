@@ -5,6 +5,56 @@
 
 ---
 
+## v0.5.1-vermeer.1（2026-12-02）
+
+**主题：整条线迁到上游 0.5.1（`43ec6da`），补丁换代；新增一键 Root、WPE 浏览器、系统更新与安装页改进。**
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | `out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img` · 104,857,600 字节 |
+| SHA-256 | `2abc8a8d0347f035a6ebbadf568c4f7c7596bf79d8bad595cf78f041fb50fb0d` |
+| ramdisk | 60,739,920 字节（LZ4） |
+| 内含 skyward | 11,765,536 字节 · `403488bbcd0d1f5770fe8d2483033a6af80f508c344fe7e738db7dcfcd9f2c17` |
+| 内含 system-init | 1,037,928 字节 · `23c857770ef035ebb6ccdd99ecd44cc2cb46f896035616dee1f2785b043bfe73` |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.1"`） |
+| 底包 | OS3.0.307.0.WNKCNXM（Android 16） |
+| 原厂 recovery | `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
+| 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（`0001`–`0010`，无 `0005`） |
+
+### 新增（用户可见）
+
+1. **一键 Root（SukiSU Nova + KernelPatch）**：安装页二级界面「Root」。recovery 内用 `kptools` 给当前槽位 boot 打 KernelPatch、备份原 boot、生成 superkey，并把 SukiSU Nova 管理器装到 `/data/app`。无损、可移除；用法与风险见 [`08-root.md`](08-root.md)；
+2. **浏览器**：主界面「下载」下面新增「浏览器」页；WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，`Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release，`runtime.zst` 52,805,378 字节 · `7ebfb25d16daf1c4fec38fb331e96698bf240f88753da81dd37b50b46eff6410`），跑在 uid 99090 的沙箱 worker 里；
+3. **系统更新**：默认按机型读小米官方卡刷包（官方更新接口，失败回退 `mirom.ezbox.idv.tw` 索引）；支持自定义下载源（`/data/skyward/update-source.txt`，`/data` 未解密时 `/cache/skyward/update-source.txt`），下载完成直接进安装；
+4. **安装页**：刷入中可以退出页面、后台继续；屏幕顶部常驻进度条（点击回到对应页面）；进度卡下面滚动显示日志（`update_engine` 日志优先）；刷入期间禁用关机 / 重启 / 切换系统；
+5. **安装进度口径**：改用上游按块去重计数（`Followed`），Verifying / Finishing 阶段不再显示 100%，100% 只在结束时出现（这条在 onyx 上是「卡 100% 不真正刷入」的修复，vermeer 同源）；
+6. **CI**：`release.yml` 与 `sync-upstream.yml` 按新基线更新；本机没有 GitHub Actions 执行记录，两个工作流**从未端到端跑通**。
+
+### 升级 / 破坏性变化
+
+- **补丁系列换代**：旧的 8 个 0.3.1 补丁（0001–0008，WLAN / haptics / UI / 库顺序那套）全部作废，换成 9 个（编号 `0001`–`0010`，**跳过 0005**），说明见 [`patches/README.md`](../patches/README.md)；
+- **`upstream.lock` 改为 `commit=43ec6da` / `version=v0.5.1`**：`vendor/skyward` 里的旧标记会对不上，升级时要 `rm -rf vendor/skyward` 重新 `bootstrap.sh`；
+- **镜像变大**：ramdisk 48,634,892 → 60,739,920 字节（`assets/root/` 三个 root 资产、浏览器宿主与新的 UI 代码）；`scripts/build-image.sh` 增加了三个 root 资产的 extra 项；
+- **旧镜像仍是唯一真机验证过的版本**：`v0.3.1-vermeer.2`（镜像 `939ac159…`）保留在 Releases，本版未刷机。
+
+### 未验证
+
+- 真机刷入；触摸 / `/data` 自动解密 / user 0 CE / WLAN / 首页读数在 0.5.1 UI 重构后的表现；
+- 一键 Root 的 boot 路径（K70 `boot.img` 样本缺失，`init_boot.img` 只到 `State::Unsupported`，`kernel_size=0`）；
+- 浏览器运行时首次下载、沙箱启动、`blit_argb` 上屏与触摸映射；
+- 系统更新官方接口（含 mirom 回退索引）与自定义源的两种路径；
+- 安装页后台刷入、顶部进度条、滚动日志、刷入期间按钮禁用；
+- CI 首次真实运行。
+
+### 已知问题
+
+- 本版 `SHA256SUMS` 仍是 0.3.1 的条目，Release 也未创建；
+- ramdisk 的 cpio 条目数未重新统计（大小、内含 skyward / system-init 的大小与哈希已记录）；
+- K70 的 `boot.img` 样本本机仍缺（stock 里已有 `boot.img` / `init_boot.img` / `vbmeta.img`），Root 的「真正打补丁」没有在本机跑过；
+- 宿主机无 GitHub 直连（源码走 gh-proxy），本机无 `npx`。
+
+---
+
 ## v0.3.1-vermeer.2（2026-11-20）
 
 在线更新仓库改到本仓库：K70 只从 `Remoparrot/skyward-vermeer` 的 Release 取 `recovery.img`，不会再去上游或 onyx 的仓库拿别的设备镜像。

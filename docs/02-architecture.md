@@ -96,16 +96,17 @@ system 程序：
 
 | 补丁 | 内容 |
 | --- | --- |
-| 0001 | Windows 宿主构建：固定 gnu 工具链、`dlltool` 临时目录 |
-| 0002 | CE 回退：weaver 不可用时用 gatekeeper 绑定的第二份 protector |
-| 0003 | 配置 / WLAN / 振动 / 库路径：`[wlan] preload`、国家码、PMF、SAE、`qcom-hv-haptics` |
-| 0004 | 更新与下载：优先裸 `recovery.img`、512 并行分段 |
-| 0005 | UI：锁屏、模糊、双击亮屏、解密页、倒计时、下载页、关于页等 |
-| 0006 | Cargo 包版本（显示版本另由 `[device] version` 决定） |
-| 0007 | 安装期：进度按 payload 区间计数、刷完把 recovery 写回 |
-| 0008 | **库顺序**（VNDK 在安装系统库之前）、`[device] version` 字段与 `SKYWARD_VERSION`、文件管理放首页设备卡片 |
+| 0001 | 构建链：Windows 宿主构建、产物解包工作流 |
+| 0002 | 设备配置：机型表拆分、`device.toml` 字段 |
+| 0003 | 网络与更新源：官方卡刷包接口、自定义下载源 |
+| 0004 | 安装流程：后台刷入、顶部进度条、滚动日志 |
+| 0006 | UI 打磨（页面与交互） |
+| 0007 | 运行时安装器（浏览器运行时的下载与解包） |
+| 0008 | 一键 Root（KernelPatch + SukiSU Nova） |
+| 0009 | 浏览器（WPE 宿主与沙箱 worker） |
+| 0010 | 文档与版本号 |
 
-补丁内容以 `patches/` 为准；上游源码由 `scripts/bootstrap.sh` 取 `bd34c05` 后按序号应用。
+补丁内容以 `patches/` 为准（文件级说明见 [`patches/README.md`](../patches/README.md)）；上游源码由 `scripts/bootstrap.sh` 取 `43ec6da` 后按文件名序号应用，共 9 个（编号 `0001`–`0010`，`0005` 为空号）。
 
 ## 8. 构建产物
 

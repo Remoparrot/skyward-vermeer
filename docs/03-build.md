@@ -22,7 +22,7 @@
 export ANDROID_NDK=/path/to/android-ndk-r29
 export PATH="/path/to/lz4:$PATH"
 
-scripts/bootstrap.sh          # 第一次：clone kirklin/skyward，检出 bd34c05，应用 patches/0001–0008
+scripts/bootstrap.sh          # 第一次：clone kirklin/skyward，检出 43ec6da，应用 patches/0001–0010（9 个）
 scripts/build-pack.sh         # 宿主打包器
 scripts/fetch-stock.sh        # 按 Range 从官方全量包取原厂 recovery（约 100 MB 分区，几分钟）
 scripts/build-phone.sh        # 手机侧 skyward；读 [device] version → SKYWARD_VERSION
@@ -52,8 +52,9 @@ scripts/verify-image.sh out/skyward-v0.3.1-vermeer.2-OS3.0.307.0.WNKCNXM.img
 
 ## 5. 可复现性
 
-- 上游固定 `bd34c05`；
-- 补丁按 `patches/*.patch` 序号应用，`bootstrap.sh` 会 `git apply --check` 再 apply；
+- 上游固定由 `upstream.lock` 的 `commit=` 决定（当前 `43ec6da`，v0.5.1）；`bootstrap.sh` 默认读它；
+- 补丁按 `patches/*.patch` 文件名序号应用，`bootstrap.sh` 会 `git apply --check` 再 apply；共 9 个，编号 `0001`–`0010`，`0005` 为空号；
+- lock 与补丁必须成对更新：换 lock 时先 `rm -rf vendor/skyward`，否则旧工作树会把新补丁打歪；
 - `vendor/skyward/` 不进 git；每次会话的重建都从补丁来，避免「直接改 vendor 后发版」；
 - `build/`、`out/`、`stock/*.img` 都在 `.gitignore`。
 
