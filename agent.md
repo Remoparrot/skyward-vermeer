@@ -34,7 +34,7 @@ recovery 是**会刷坏分区、会让手机起不来**的东西，比普通 App
 
 ```
 接手确认
-- 当前版本：v0.3.1-vermeer.1（recovery.img e048473c…）
+- 当前版本：v0.5.1-vermeer.1（recovery.img `6665f1a6…213ff`，2026-12-02 发布）
 - 设备与底包：vermeer（Redmi K70）/ OS3.0.307.0.WNKCNXM
 - 本次目标：<一句话>
 - 是否需要真机 / 是否会刷机：<是 / 否>
@@ -61,7 +61,7 @@ recovery 是**会刷坏分区、会让手机起不来**的东西，比普通 App
 # <标题>（YYYY-MM-DD）
 
 状态：已完成 / 部分完成 / 阻塞
-关联版本：v0.3.1-vermeer.0 → v0.3.1-vermeer.1
+关联版本：v0.5.0 → v0.5.1-vermeer.1
 关联提交：<commit sha，可后补>
 
 ## 1. TL;DR
@@ -148,7 +148,7 @@ recovery 是**会刷坏分区、会让手机起不来**的东西，比普通 App
 
 ## 6. 版本与发布规则
 
-1. 版本号格式 `v<上游版本>-vermeer.<n>`，例如 `v0.3.1-vermeer.1`；`n` 是 vermeer 移植的迭代号，不复用；
+1. 版本号格式 `v<上游版本>-vermeer.<n>`，例如 `v0.5.1-vermeer.1`；`n` 是 vermeer 移植的迭代号，不复用；
 2. 显示版本由 `devices/vermeer.toml` 的 `[device] version` 决定（构建时经 `SKYWARD_VERSION` 编进二进制），**不要**再改 Cargo 包版本去改显示版本；
 3. 每次发版必须一次做齐：打镜像 → 记 sha256 / 大小 / ramdisk 条目 → 更新 `SHA256SUMS` → `docs/07-changelog.md` 顶部 → `docs/00-status.md` → README 的版本表；
 4. Release 资产固定为：
@@ -174,7 +174,7 @@ scripts/fetch-stock.sh        # 取原厂 recovery 到 stock/vermeer-OS3.0.307.0
 scripts/build-phone.sh
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.3.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.5.1-vermeer.1-OS3.0.307.0.WNKCNXM.img
 ```
 
 构建成功的判定（缺一不可）：
@@ -298,7 +298,7 @@ vendor/skyward/               上游源码（bootstrap 生成，ignored）
 ```
 fix(services): 把 VNDK 库排到安装系统库之前，qseecomd 能起来
 build(win): 固定 gnu 宿主工具链并把 dlltool 临时目录移进仓库
-docs(sessions): 记录 v0.3.1-vermeer.1 首台 K70 的移植与真机验证
+docs(sessions): 记录 v0.5.1-vermeer.1 同步上游 0.5.1 与发布
 ```
 
 ---
