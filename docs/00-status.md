@@ -23,14 +23,14 @@
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（编号 0001–0010，跳过 0005） |
 | Root 资产 | `assets/root/`：`kptools` 248,616 B、`kpimg` 294,384 B、`sukisu-nova.apk` 12,016,450 B、`libskyward_wpe_hook.so` 5,200 B（`1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85`） |
 
-> **本版浏览器已在 K70 真机验证**（2026-12-02：Bing 打开、滚动、收/显顶栏、中文字体均正常）；一键 Root 的 LKM 写入链路在 K70 跑通（管理器显示 LKM/工作中），应用 su 授权仍未闭环；系统更新、安装页、备份未逐项复验。
+> **本版浏览器已在 K70 真机验证**（2026-12-02：Bing 打开、滚动、收/显顶栏、中文字体均正常）；一键 Root 的 LKM 写入链路与应用 su 授权均已在 K70 跑通（探针 APK 执行 `/system/bin/su` 得到 `uid=0(root)`）；系统更新、安装页、备份未逐项复验。
 
 发布资产在 [Releases](https://github.com/Remoparrot/skyward-vermeer/releases)；仓库里只有源码、补丁、配置和文档。
 
 ### 这一版做了什么
 
 1. **整条线迁到上游 0.5.1**：`upstream.lock` 改为 `commit=43ec6da` / `version=v0.5.1`，`patches/` 换成 9 个新补丁（`0001`–`0010`，无 `0005`），旧的 0.3.1 补丁系列作废；逐条说明见 [`patches/README.md`](../patches/README.md)；
-2. **一键 Root（SukiSU Nova + KernelPatch）**：安装页二级界面新增「Root」。recovery 内用 `assets/root/kptools` 给当前槽位的 boot 打 KernelPatch、备份原 boot、生成 superkey，并把 SukiSU Nova 管理器装到 `/data/app`；无损、可移除。用法与风险见 [`08-root.md`](08-root.md)；
+2. **一键 Root（SukiSU Nova；init_boot 机型走 KernelSU LKM，旧机型走 KernelPatch）**：安装页二级界面新增「Root」。有 `init_boot` 分区时从 APK 解出 ksud 给 init_boot 打 KernelSU LKM 并备份原分区；否则用 `assets/root/kptools` 给 boot 打 KernelPatch、生成 superkey。两种情况都把 SukiSU Nova 管理器装到 `/data/app`；无损、可移除。用法与风险见 [`08-root.md`](08-root.md)；
 3. **浏览器**：主界面「下载」下面新增「浏览器」页，WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，来自 `Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release），跑在沙箱 worker 里（uid 99090）；实现说明见 [`browser.md`](browser.md)；
 4. **系统更新**：默认按机型读小米官方卡刷包（小米更新服务器接口，失败回退 `mirom.ezbox.idv.tw` 索引），支持自定义下载源（`/data/skyward/update-source.txt`，`/data` 未解密时用 `/cache/skyward/update-source.txt`），下载完成直接进安装；
 5. **安装页**：刷入中可以退出页面转到后台继续，屏幕顶部常驻进度条（点击回到对应页面），进度卡下面滚动显示日志（`update_engine` 日志优先），刷入期间禁用关机 / 重启 / 切换系统；
@@ -56,7 +56,7 @@
 | 项 | 状态 | 说明 |
 | --- | --- | --- |
 | 真机刷入 | ✅ 部分 | 2026-12-02 已把 v0.5.1-vermeer.2 刷进 K70 的 recovery_a 并启动：恢复页、解密、触摸注入、浏览器页均正常；`/data` 解密与 user 0 CE 沿用、未逐项复验 |
-| 一键 Root | ✅ LKM 真机跑通 / ⏳ 应用授权 | 有 `init_boot` 的机型走 KernelSU LKM：K70 上 recovery 已成功把 ksud 3.0.0 打的 init_boot 写回，重启后 SukiSU Nova 显示 LKM / 工作中、ksud 以 root 运行；应用 su 授权链路仍未闭环。旧的 KernelPatch 离线校验（原厂 boot.img（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64）跑通 `kptools -d/-p/-u`（kpimg 0xe00）：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 得到 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 还原后仅 32 B 差异。**未验证**：写入真机 boot、重启后系统能否起来、管理器安装 |
+| 一键 Root | ✅ 真机闭环（K70） | 有 `init_boot` 的机型走 KernelSU LKM：K70 上 recovery 已成功把 ksud 3.0.0 打的 init_boot 写回，重启后 SukiSU Nova 显示 LKM / 工作中；探针 APK 执行 `/system/bin/su` 得到 `uid=0(root) … context=u:r:ksu:s0`，应用授权链路已闭环。旧的 KernelPatch 离线校验（原厂 boot.img（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64）跑通 `kptools -d/-p/-u`（kpimg 0xe00）：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 得到 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 还原后仅 32 B 差异。**未验证**：写入真机 boot、重启后系统能否起来、管理器安装 |
 | 浏览器 | ✅ 真机通过 | 运行时下载/展开、jail（uid 99090）、Turnip/Adreno 渲染、上屏、触摸滚动、紧凑栏收/显、中文（MiSans）都已在 K70 跑通；下载事件能收到，但文件生命周期尚无管理 |
 | 系统更新（官方源） | ⏳ 部分离线校验 | 2026-12-02 用与 `official.rs` 相同的解析逻辑对线上 `mirom.ezbox.idv.tw/phone/{vermeer,onyx}/` 实测：大陆稳定版的「卡刷包」块、最新版本/大小/MD5 字段都能解析，选中 bigota 的 `vermeer-ota_full-OS3.0.308.0.WNKCNXM-user-16.0-0534f299eb.zip`（MD5 `0534f299eb014d7f9a14c92bb8454b8b`，7.0G）；官方更新接口 `update.miui.com` 与自定义源仍未实测 |
 | 安装页后台刷入 | ⏳ 未验证 | 退出页面后台继续、顶部进度条、滚动日志、刷入期间禁用关机 / 重启 / 切系统，都只在代码层面存在 |
@@ -85,7 +85,7 @@
 ## 4. 当前阻塞 / 下一步
 
 0. **真机刷入复验（第一优先）**：`fastboot flash recovery_b out/skyward-v0.5.1-vermeer.2-OS3.0.307.0.WNKCNXM.img` → `fastboot reboot recovery`；回滚仍是 `fastboot flash recovery_b recovery-stock-OS3.0.307.0.WNKCNXM.img`。重点看触摸、`/data` 自动解密、user 0 CE、WLAN、首页读数有没有被 0.5.1 的 UI 重构打坏。
-1. **一键 Root 的 boot 路径**：本机已有 K70 原厂 `boot.img`，离线 `kptools -d/-p/-u` 已通过（见 [`08-root.md`](08-root.md) 第 7 节）；剩下真机 `fastboot flash boot` 与重启验证。`init_boot` 仍只走到 `State::Unsupported`。
+1. **一键 Root 复核**：K70 的 init_boot LKM 与应用 su 授权已闭环；剩余是重复刷入的回归测试（清空 `/data` 后再走一遍安装页）。
 2. **浏览器**：真机首次下载运行时并核对 `runtime.zst` 的 52,805,378 字节 / `7ebfb25d…`；看沙箱启动、`blit_argb` 上屏、触摸映射与退出回收。
 3. **系统更新**：联网验证官方接口（含回退到 mirom 索引）；自定义源两种路径（`/data` 已解密 / 未解密）各试一次。
 4. **安装页**：整包刷入时退出页面，确认后台继续、顶部进度条可点回、日志滚动、刷入期间按钮被禁用。
