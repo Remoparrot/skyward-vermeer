@@ -1,7 +1,7 @@
 # 现在在哪（00-status）
 
 > 更新日期：2026-12-03
-> 当前版本：**v0.5.1-vermeer.5**
+> 当前版本：**v0.5.1-vermeer.6**
 > 上游基线：`kirklin/skyward` @ `43ec6da`（v0.5.1）
 
 ---
@@ -10,24 +10,35 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本（显示） | `0.5.1-vermeer.4`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
-| 镜像 | `out/skyward-v0.5.1-vermeer.5-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
+| 版本（显示） | `0.5.1-vermeer.6`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
+| 镜像 | `out/skyward-v0.5.1-vermeer.6-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `374213ca509532e02bcc46ec19b9e29f9273c775187cf81332fa859f13ef73ad` |
-| ramdisk | 60,776,939 字节（LZ4） |
-| 内含 skyward | 11,807,232 字节 · `61fff2fa5170fc96f7ab3b81b4f995ff53e993495e0efc321a0628d8cae1a954` |
+| SHA-256 | `0d60a70edded17d727c7cd52f4433a1c8176d5e1ecb0cc99e219f79a0eeb332e` |
+| ramdisk | 60,834,425 字节（LZ4） |
+| 内含 skyward | 11,906,720 字节 · `4dad37b12825dc441fc9422c95bb2b8ab0b7f856158637f39c8fc3aef7c514ac` |
 | 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
-| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.5"`） |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.6"`） |
 | 底包 | HyperOS OS3.0.307.0.WNKCNXM（Android 16） |
 | 原厂 recovery | 104,857,600 字节 · `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（编号 0001–0010，跳过 0005） |
 | Root 资产 | `assets/root/`：`kptools` 248,616 B、`kpimg` 294,384 B、`sukisu-nova.apk` 12,016,450 B、`libskyward_wpe_hook.so` 5,200 B（`1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85`） |
 
 > **浏览器、一键 Root、系统更新已在 K70 真机验证**（2026-12-02：Bing 打开、滚动、收/显顶栏、中文字体正常；探针 APK 执行 `/system/bin/su` 得到 `uid=0(root)`；系统更新在线发现 `OS3.0.308.0.WNKCNXM`，完整包 7.57 GB，自定义源入口与占位模板可见）；安装页后台刷入与备份未逐项复验。
+>
+> ⏳ **.6 没有真机证据**：构建时 K70 于 14:04 从 USB 上完全消失（此前刚刷入 bar6 测试镜像、在 recovery 里手动起过一次 UI），onyx 一直没有设备。本版只做了编译、单测、补丁重放与镜像结构校验；顶栏、中文输入法、网页内输入与 Root 模块页都要等下一台能上机的机器验证。
 
 发布资产在 [Releases](https://github.com/Remoparrot/skyward-vermeer/releases)；仓库里只有源码、补丁、配置和文档。
 
-### 这一版做了什么
+### .6 这一版做了什么
+
+1. **浏览器顶栏按参考图重做**：状态栏与工具条同为浅灰，六个白色圆角方块按钮（`×`、`‹`、`›`、刷新、下载、键盘）分列两侧，中间浅灰地址栏；非编辑态显示站点名，编辑态显示完整地址；
+2. **自动隐藏**：手指落到页面上就收栏（页面不位移），点顶部 22 dp 热区再出；地址栏只在点它时才进入编辑；
+3. **中文输入法**：拼音字表 408 个音节、12,988 个字（词频排序），键盘上方候选条并列前 8 个，空格提交首选，底行 `中/abc` 切换；数字与标点直通；长按删除键清空整段；
+4. **网页内输入**：引擎报告输入焦点时键盘自动弹出，按键直接发给页面（不再写进地址栏），地址栏只在点它时编辑；
+5. **Root 模块管理**：「高级」页新增入口，读 `/data/adb/modules`，显示模块名、版本与开关；开关写入或删除 `disable` 文件，重启后生效；`/data` 未解密时给出提示；
+6. **性能**：引擎帧缓冲复用（不再每帧分配 9 MB）、上屏节流 33 ms → 16 ms；日志每 2 s 输出一行 `frames <n> for <页面>: draw <x> ms, present <y> ms` 与 `web fps <n>` 便于现场判断卡在哪里。
+
+### 这一版做了什么（.5 及以前）
 
 1. **整条线迁到上游 0.5.1**：`upstream.lock` 改为 `commit=43ec6da` / `version=v0.5.1`，`patches/` 换成 9 个新补丁（`0001`–`0010`，无 `0005`），旧的 0.3.1 补丁系列作废；逐条说明见 [`patches/README.md`](../patches/README.md)；
 2. **一键 Root（SukiSU Nova；init_boot 机型走 KernelSU LKM，旧机型走 KernelPatch）**：安装页二级界面新增「Root」。有 `init_boot` 分区时从 APK 解出 ksud 给 init_boot 打 KernelSU LKM 并备份原分区；否则用 `assets/root/kptools` 给 boot 打 KernelPatch、生成 superkey。两种情况都把 SukiSU Nova 管理器装到 `/data/app`；无损、可移除。用法与风险见 [`08-root.md`](08-root.md)；
@@ -57,7 +68,8 @@
 | --- | --- | --- |
 | 真机刷入 | ✅ 部分 | 2026-12-02 已把 v0.5.1-vermeer.2 刷进 K70 的 recovery_a 并启动：恢复页、解密、触摸注入、浏览器页均正常；`/data` 解密与 user 0 CE 沿用、未逐项复验 |
 | 一键 Root | ✅ 真机闭环（K70） | 有 `init_boot` 的机型走 KernelSU LKM：K70 上 recovery 已成功把 ksud 3.0.0 打的 init_boot 写回，重启后 SukiSU Nova 显示 LKM / 工作中；探针 APK 执行 `/system/bin/su` 得到 `uid=0(root) … context=u:r:ksu:s0`，应用授权链路已闭环。旧的 KernelPatch 离线校验（原厂 boot.img（`D:\dsh-workspace\stock\vermeer-OS3.0.307.0\boot.img`，100,663,296 B，header v4，kernel 47,577,600 B raw ARM64）跑通 `kptools -d/-p/-u`（kpimg 0xe00）：`-d` 读出 kallsyms（Linux 5.15.194-android13），`-p` 得到 100,663,296 B 镜像（kernel 47,873,648 B，AVB footer 保留），`-u` 还原后仅 32 B 差异。**未验证**：写入真机 boot、重启后系统能否起来、管理器安装 |
-| 浏览器 | ✅ 真机通过 | 运行时下载/展开、jail（uid 99090）、Turnip/Adreno 渲染、上屏、触摸滚动、紧凑栏收/显、中文（MiSans）都已在 K70 跑通；下载事件能收到，但文件生命周期尚无管理 |
+| 浏览器 | ✅ 真机通过（.2） | 运行时下载/展开、jail（uid 99090）、Turnip/Adreno 渲染、上屏、触摸滚动、紧凑栏收/显、中文（MiSans）都已在 K70 跑通；下载事件能收到，但文件生命周期尚无管理 |
+| 浏览器新顶栏 / 中文输入法 / 网页输入 / Root 模块页 | ⏳ 未上机 | 代码与单测通过，镜像已构建；K70 在刷入测试镜像后离线，没有截屏或日志证据 |
 | 系统更新（官方源） | ✅ 真机通过 | 2026-12-02 深夜在 K70 recovery（WLAN 已联网）打开「高级 → 系统更新」：当前版本 `OS3.0.307.0.WNKCNXM`，在线新版本 `OS3.0.308.0.WNKCNXM`、完整更新包 7.57 GB；「官方卡刷包 → 下载并安装」与「自定义下载源 → 地址或模板（`{device}`/`{codename}`/`{version}` 占位）」入口可见；下载未实跑（7.57 GB） |
 | 安装页后台刷入 | ⏳ 未验证 | 退出页面后台继续、顶部进度条、滚动日志、刷入期间禁用关机 / 重启 / 切系统，都只在代码层面存在 |
 | CI | ❌ 未上线 | 工作流文件已写好但**没有推到 GitHub**（token 缺 `workflow` scope）；GitHub Actions 不会运行，发布靠本机构建 |

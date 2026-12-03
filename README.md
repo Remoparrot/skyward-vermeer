@@ -13,11 +13,11 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | `v0.5.1-vermeer.5`（显示在「关于本机」与 `dmesg`） |
+| 版本 | `v0.5.1-vermeer.6`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `374213ca509532e02bcc46ec19b9e29f9273c775187cf81332fa859f13ef73ad` |
-| ramdisk | 60,776,939 字节（LZ4） |
-| 内含 skyward | 11,807,232 字节 · `61fff2fa5170fc96f7ab3b81b4f995ff53e993495e0efc321a0628d8cae1a954` |
+| SHA-256 | `0d60a70edded17d727c7cd52f4433a1c8176d5e1ecb0cc99e219f79a0eeb332e` |
+| ramdisk | 60,834,425 字节（LZ4） |
+| 内含 skyward | 11,906,720 字节 · `4dad37b12825dc441fc9422c95bb2b8ab0b7f856158637f39c8fc3aef7c514ac` |
 | 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
@@ -25,6 +25,7 @@
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（`0001`–`0010`，无 `0005`） |
 | Root 资产 | `assets/root/`：`kptools` + `kpimg` + `sukisu-nova.apk`（12,016,450 B）+ `libskyward_wpe_hook.so`（5,200 B），构建时打进 ramdisk |
 | 真机 | ✅ **浏览器、一键 Root、系统更新已在 K70 真机验证**（2026-12-02，v0.5.1-vermeer.2：Bing 打开、滚动、收/显顶栏、中文正常；探针 APK 经 `/system/bin/su` 得到 `uid=0(root)`；系统更新在线发现 `OS3.0.308.0.WNKCNXM`，完整包 7.57 GB）；安装页后台刷入与备份仍未逐项复验 |
+| 本版（.6）真机 | ⏳ **未上机**：构建时 K70 于 14:04 离线（USB 上完全消失），onyx 无设备；本版只做了编译、单测、补丁重放与镜像结构校验。新增的顶栏、中文输入法、网页输入与 Root 模块页都还没有真机证据 |
 | 风险 | ⚠️ 需要解锁 bootloader；只刷 recovery 分区，详见[安装](docs/04-install.md)；一键 Root 会改 boot 分区，先读 [`docs/08-root.md`](docs/08-root.md) |
 
 > ⚠️ **安装页与备份未在真机逐项复验**：浏览器、一键 Root（含应用 su 授权）与系统更新官方源均已上机跑通；安装页的退出后台、顶部进度条、滚动日志与刷写期禁用入口目前只有代码与单元测试证据。上机前请先读[已知限制](#已知限制)，并留好原厂 recovery。
@@ -55,7 +56,9 @@
 | 禁用 AVB 2.0 | ⚠️ | 页面在；**未测试**，也不建议在这个机型上用 |
 | 双系统 / OTA / fastbootd | ⚠️ | 未在 vermeer 上验证，不建议依赖 |
 | 一键 Root（SukiSU Nova + KernelPatch） | ⚠️ | 安装页 →「Root」：recovery 内用 `kptools` 给当前槽位 boot 打 KernelPatch、备份原 boot、生成 superkey，并把 SukiSU Nova 管理器装到 `/data/app`；可无损移除。**未真机验证**：K70 的 `boot.img` 样本本机仍缺，只对 `init_boot.img` 做过「不支持」校验（`kernel_size=0`）。用法见 [`docs/08-root.md`](docs/08-root.md) |
-| 浏览器 | ⚠️ | 主界面「下载」下面；WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，`Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release），跑在 uid 99090 的沙箱 worker 里；未真机点按，实现说明见 [`docs/browser.md`](docs/browser.md) |
+| 浏览器 | ✅ | 主界面「下载」下面；WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，`Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release），跑在 uid 99090 的沙箱 worker 里；界面按参考图重做：浅灰通栏 + 六个白色方块按钮 + 浅灰地址栏，点页面收栏、点顶部条再出，实现说明见 [`docs/browser.md`](docs/browser.md) |
+| 浏览器中文输入 | ⏳ | 拼音输入法（408 音节、12,988 字，候选条 8 个，空格提交首选，`中/abc` 切换，数字标点直通）；网页内输入框获得焦点时键盘自动弹出、按键直接发给页面。**未真机验证** |
+| Root 模块管理 | ⏳ | 「高级」页入口，读 `/data/adb/modules`，每项显示名称/版本/开关，开关写入或删除 `disable` 文件，重启后生效；没有模块时显示空状态。**未真机验证** |
 | 系统更新 | ⚠️ | 默认按机型读小米官方卡刷包（官方更新接口，失败回退 `mirom.ezbox.idv.tw` 索引）；支持自定义下载源（`/data/skyward/update-source.txt`，`/data` 未解密时 `/cache/skyward/update-source.txt`），下载完成直接进安装；未联网实测 |
 | 安装页 | ⚠️ | 刷入中可退出页面转后台继续；屏幕顶部常驻进度条（点击回到对应页面）；进度卡下滚动日志（`update_engine` 日志优先）；刷入期间禁用关机 / 重启 / 切系统；未真机验证 |
 
@@ -128,7 +131,7 @@ scripts/fetch-stock.sh        # 从官方全量包按 Range 取原厂 recovery
 scripts/build-phone.sh        # 会读 devices/vermeer.toml 的 [device] version
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.5.1-vermeer.5-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.5.1-vermeer.6-OS3.0.307.0.WNKCNXM.img
 ```
 
 工具链与 Windows 细节见 [`docs/03-build.md`](docs/03-build.md)。
