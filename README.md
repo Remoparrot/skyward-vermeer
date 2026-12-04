@@ -13,11 +13,11 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | `v0.5.1-vermeer.6`（显示在「关于本机」与 `dmesg`） |
+| 版本 | `v0.5.1-vermeer.8`（显示在「关于本机」与 `dmesg`） |
 | 镜像 | `recovery.img` · **104,857,600 字节**（整分区） |
-| SHA-256 | `0d60a70edded17d727c7cd52f4433a1c8176d5e1ecb0cc99e219f79a0eeb332e` |
-| ramdisk | 60,834,425 字节（LZ4） |
-| 内含 skyward | 11,906,720 字节 · `4dad37b12825dc441fc9422c95bb2b8ab0b7f856158637f39c8fc3aef7c514ac` |
+| SHA-256 | `24ffd70d7d3bcc55b2c2e79fdd3dc0791ad698c25a08426b29c4e150be947064` |
+| ramdisk | 60,834,957 字节（LZ4） |
+| 内含 skyward | 11,907,456 字节 · `4dad37b12825dc441fc9422c95bb2b8ab0b7f856158637f39c8fc3aef7c514ac` |
 | 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
 | 底包 | HyperOS **OS3.0.307.0.WNKCNXM**（Android 16） |
 | 原厂 recovery | SHA-256 `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
@@ -56,7 +56,7 @@
 | 禁用 AVB 2.0 | ⚠️ | 页面在；**未测试**，也不建议在这个机型上用 |
 | 双系统 / OTA / fastbootd | ⚠️ | 未在 vermeer 上验证，不建议依赖 |
 | 一键 Root（SukiSU Nova + KernelPatch） | ⚠️ | 安装页 →「Root」：recovery 内用 `kptools` 给当前槽位 boot 打 KernelPatch、备份原 boot、生成 superkey，并把 SukiSU Nova 管理器装到 `/data/app`；可无损移除。**未真机验证**：K70 的 `boot.img` 样本本机仍缺，只对 `init_boot.img` 做过「不支持」校验（`kernel_size=0`）。用法见 [`docs/08-root.md`](docs/08-root.md) |
-| 浏览器 | ✅ | 主界面「下载」下面；WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，`Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release），跑在 uid 99090 的沙箱 worker 里；界面按参考图重做：浅灰通栏 + 六个白色方块按钮 + 浅灰地址栏，点页面收栏、点顶部条再出，实现说明见 [`docs/browser.md`](docs/browser.md) |
+| 浏览器 | ✅ | 主界面「下载」下面；WPE WebKit 运行时**首次使用时下载**（约 61.9 MB，`Remoparrot/skyward-vermeer` 的 `runtime-v1.5.8` release），跑在 uid 99090 的沙箱 worker 里；界面按参考图重做：浅灰通栏 + 六个白色方块按钮 + 浅灰地址栏，点页面收栏、点顶部条再出，实现说明见 [`docs/browser.md`](docs/browser.md) |
 | 浏览器中文输入 | ⏳ | 拼音输入法（408 音节、12,988 字，候选条 8 个，空格提交首选，`中/abc` 切换，数字标点直通）；网页内输入框获得焦点时键盘自动弹出、按键直接发给页面。**未真机验证** |
 | Root 模块管理 | ⏳ | 「高级」页入口，读 `/data/adb/modules`，每项显示名称/版本/开关，开关写入或删除 `disable` 文件，重启后生效；没有模块时显示空状态。**未真机验证** |
 | 系统更新 | ⚠️ | 默认按机型读小米官方卡刷包（官方更新接口，失败回退 `mirom.ezbox.idv.tw` 索引）；支持自定义下载源（`/data/skyward/update-source.txt`，`/data` 未解密时 `/cache/skyward/update-source.txt`），下载完成直接进安装；未联网实测 |
@@ -131,7 +131,7 @@ scripts/fetch-stock.sh        # 从官方全量包按 Range 取原厂 recovery
 scripts/build-phone.sh        # 会读 devices/vermeer.toml 的 [device] version
 scripts/build-system-init.sh
 scripts/build-image.sh
-scripts/verify-image.sh out/skyward-v0.5.1-vermeer.6-OS3.0.307.0.WNKCNXM.img
+scripts/verify-image.sh out/skyward-v0.5.1-vermeer.8-OS3.0.307.0.WNKCNXM.img
 ```
 
 工具链与 Windows 细节见 [`docs/03-build.md`](docs/03-build.md)。

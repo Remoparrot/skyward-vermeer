@@ -4,6 +4,26 @@
 > 只追加，不改写旧条目。顶部是最新版本。
 
 ---
+## v0.5.1-vermeer.8（2026-12-05）
+
+**主题：页内 WebRTC —— 云·原神在这个 recovery 的浏览器里可以直接玩。**
+
+| 项 | 值 |
+| --- | --- |
+| 镜像 | `out/skyward-v0.5.1-vermeer.8-OS3.0.307.0.WNKCNXM.img` |
+| 大小 | 104,857,600 字节 |
+| SHA-256 | `24ffd70d7d3bcc55b2c2e79fdd3dc0791ad698c25a08426b29c4e150be947064` |
+| ramdisk | 60,834,957 字节（LZ4） |
+| 内含 skyward | 11,907,456 字节 |
+| runtime | `runtime-v1.5.8`（首次打开浏览器时下载，约 61.9 MB） |
+
+- **云·原神能进游戏**：TLS 信令、SDP、ICE、DTLS、H.264 全链路打通，真机进入游戏内蒙德场景（UID 263814585），连续操作两分钟以上不掉线。
+- **三处必要修复**（都在重新编译的 `libWPEWebKit` 里）：① 强制 `bundle-policy=max-bundle`，否则 answer 不带 `a=group:BUNDLE`，ICE 聚合必然失败；② 运行时新增 `libforcectl2.so`，把 libnice 的 `controlling-mode` 钉在 TRUE（WebKit 不设置角色；不钉会与同样自认 controlling 的对端反复 487 冲突）；③ answer 的 `m=video` 按 offer 的 rtpmap/fmtp 自带 H.264 偏好（原来为空或只有 H.265，服务器因此不发流）。
+- **runtime 1.5.8**：容器 240,725,909 字节 / sha256 `70c26a23…15be` / 464 条目；`zstd -19` 后 61,915,813 字节 / `36bb30c2…2a3a`。
+- 构建与补丁：`crates/skyward/src/browser.rs` 的 runtime 常量换到 1.5.8；`crates/skyward-browser/src/sandbox.rs` 的 `LD_PRELOAD` 加 `libforcectl2.so`；补丁 0006/0007/0009/0010 按当前树重生成。
+
+---
+
 
 ## v0.5.1-vermeer.6（2026-12-03）
 

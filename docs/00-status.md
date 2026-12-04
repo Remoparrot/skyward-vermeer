@@ -1,7 +1,7 @@
 # 现在在哪（00-status）
 
 > 更新日期：2026-12-03
-> 当前版本：**v0.5.1-vermeer.6**
+> 当前版本：**v0.5.1-vermeer.8**
 > 上游基线：`kirklin/skyward` @ `43ec6da`（v0.5.1）
 
 ---
@@ -10,14 +10,14 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本（显示） | `0.5.1-vermeer.6`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
-| 镜像 | `out/skyward-v0.5.1-vermeer.6-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
+| 版本（显示） | `0.5.1-vermeer.8`（`dmesg` / 关于本机；运行时读 `devices/vermeer.toml` 的 `[device] version`，不再依赖 crate 版本） |
+| 镜像 | `out/skyward-v0.5.1-vermeer.8-OS3.0.307.0.WNKCNXM.img`（本机构建产物现在 `tmp/synctest/out/`，仓库 `out/` 里没有） |
 | 大小 | 104,857,600 字节 |
-| SHA-256 | `0d60a70edded17d727c7cd52f4433a1c8176d5e1ecb0cc99e219f79a0eeb332e` |
-| ramdisk | 60,834,425 字节（LZ4） |
-| 内含 skyward | 11,906,720 字节 · `4dad37b12825dc441fc9422c95bb2b8ab0b7f856158637f39c8fc3aef7c514ac` |
+| SHA-256 | `24ffd70d7d3bcc55b2c2e79fdd3dc0791ad698c25a08426b29c4e150be947064` |
+| ramdisk | 60,834,957 字节（LZ4） |
+| 内含 skyward | 11,907,456 字节 · `4dad37b12825dc441fc9422c95bb2b8ab0b7f856158637f39c8fc3aef7c514ac` |
 | 内含 system-init | 1,037,928 字节 · `5d616d0b8d9f9355f108b960a105818fdd51bd09a0927a0a13dd693328c3918c` |
-| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.6"`） |
+| 内含配置 | `devices/vermeer.toml`（`version = "0.5.1-vermeer.8"`） |
 | 底包 | HyperOS OS3.0.307.0.WNKCNXM（Android 16） |
 | 原厂 recovery | 104,857,600 字节 · `58e508fe836d9f469e76440329d180a6556ed13ee42eb975a19124e7cc90c987` |
 | 上游 | `kirklin/skyward` @ `43ec6da`（v0.5.1）+ 9 个补丁（编号 0001–0010，跳过 0005） |
@@ -42,7 +42,7 @@
 
 1. **整条线迁到上游 0.5.1**：`upstream.lock` 改为 `commit=43ec6da` / `version=v0.5.1`，`patches/` 换成 9 个新补丁（`0001`–`0010`，无 `0005`），旧的 0.3.1 补丁系列作废；逐条说明见 [`patches/README.md`](../patches/README.md)；
 2. **一键 Root（SukiSU Nova；init_boot 机型走 KernelSU LKM，旧机型走 KernelPatch）**：安装页二级界面新增「Root」。有 `init_boot` 分区时从 APK 解出 ksud 给 init_boot 打 KernelSU LKM 并备份原分区；否则用 `assets/root/kptools` 给 boot 打 KernelPatch、生成 superkey。两种情况都把 SukiSU Nova 管理器装到 `/data/app`；无损、可移除。用法与风险见 [`08-root.md`](08-root.md)；
-3. **浏览器**：主界面「下载」下面新增「浏览器」页，WPE WebKit 运行时**首次使用时下载**（约 52.8 MB，来自 `Remoparrot/skyward-vermeer` 的 `runtime-v1.5.6` release），跑在沙箱 worker 里（uid 99090）；实现说明见 [`browser.md`](browser.md)；
+3. **浏览器**：主界面「下载」下面新增「浏览器」页，WPE WebKit 运行时**首次使用时下载**（约 61.9 MB，来自 `Remoparrot/skyward-vermeer` 的 `runtime-v1.5.8` release），跑在沙箱 worker 里（uid 99090）；实现说明见 [`browser.md`](browser.md)；
 4. **系统更新**：默认按机型读小米官方卡刷包（小米更新服务器接口，失败回退 `mirom.ezbox.idv.tw` 索引），支持自定义下载源（`/data/skyward/update-source.txt`，`/data` 未解密时用 `/cache/skyward/update-source.txt`），下载完成直接进安装；
 5. **安装页**：刷入中可以退出页面转到后台继续，屏幕顶部常驻进度条（点击回到对应页面），进度卡下面滚动显示日志（`update_engine` 日志优先），刷入期间禁用关机 / 重启 / 切换系统；
 6. **CI**：`release.yml`（tag=`v<version>` 时从零构建并发布 `recovery.img` + 原厂 recovery + `SHA256SUMS`）与 `sync-upstream.yml`（跟随上游新 commit、重生成补丁并开 PR）已按新基线更新，说明见 [`09-ci.md`](09-ci.md)。
